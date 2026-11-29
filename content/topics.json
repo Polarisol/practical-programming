@@ -353,7 +353,7 @@
           "label_he": "בוט לימוד",
           "description": "I'll teach you NumPy. We can also talk in Hebrew.",
           "description_he": "אני אלמד אתכם NumPy. אפשר לדבר איתי גם בעברית.",
-          "url": "https://share.gemini.google/VayjFdjDBexT"
+          "url": "https://share.gemini.google/lukU422PBzWB"
         }
       ],
       "videos": [
@@ -388,7 +388,7 @@
           "label_he": "בוט לימוד",
           "description": "I can help you study, teach you and quiz you on Monte Carlo.",
           "description_he": "אני יכול לעזור לכם ללמוד, ללמד אתכם ולבחון אתכם על מונטה קרלו.",
-          "url": "https://xxxxxxx"
+          "url": "https://share.gemini.google/lXTjygXg9D2n"
         }
       ],
       "material": ["topics/monte_carlo_intro.md"],
@@ -423,7 +423,7 @@
           "label_he": "בוט לימוד",
           "description": "I can help you study, teach you and quiz you on Statistics.",
           "description_he": "אני יכול לעזור לכם ללמוד, ללמד אתכם ולבחון אתכם על סטטיסטיקה.",
-          "url": "https://xxxxxxx"
+          "url": "https://share.gemini.google/Na3te5L3mivE"
         }
       ],
       "material": ["topics/statistics_centers.md", "topics/statistics_dispersion.md", "topics/statistics_bayes.md"]
@@ -441,7 +441,7 @@
           "label_he": "בוט לימוד",
           "description": "I can help you study, teach you and quiz you on SymPy.",
           "description_he": "אני יכול לעזור לכם ללמוד, ללמד אתכם ולבחון אתכם על SymPy.",
-          "url": "https://xxxxxxx"
+          "url": "https://share.gemini.google/adShjXgLziES"
         }
       ],
       "material": ["topics/sympy_intro.md", "topics/sympy_basics.md"]
