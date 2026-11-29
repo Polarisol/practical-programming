@@ -1,5 +1,7 @@
 # Prompts after the starter GUI
 
+> **Important:** Use the prompts in this item only after you have mastered the material learned earlier in the course, and only once the lecturer allows it.
+
 Once the starter skeleton works and is committed, the real work begins: adding your logic, one piece at a time. The rule of thumb stays the same: **you stay in control and you own the code base.**
 
 We read, understand, test and approve every part of the code the AI writes. That is only possible when each answer is short. So from now on, every prompt asks for **one small change**, and says **how** to do it.
