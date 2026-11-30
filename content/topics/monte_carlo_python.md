@@ -57,7 +57,7 @@ About **72%**! Much more than most people guess. (`10_000` is just `10000`. Pyth
 
 ### Step 3: the NumPy way, with no loop
 
-The loop works, but NumPy can do all the throws **at once**. We make a 2D array: each **row** is one throw, and each **column** is one die.
+Look at the loop again. Without NumPy we would need **two** loops: one over the throws, and one over the dice in each throw. The 1D array already removed the loop over the dice, because `np.random.randint(1, 7, n)` throws all `n` dice at once. A **2D array** removes the loop over the throws too. Each **row** is one throw, and each **column** is one die.
 
 ```python
 n = 4
@@ -247,7 +247,25 @@ With 100,000 points the estimate is right to about two or three decimal places. 
 
 Each run gives a slightly different area. So how much can we trust one run? Let's find out the Monte Carlo way: repeat the **whole estimate** many times and look at the spread of the answers.
 
-NumPy can do 1,000 runs at once. We make a 2D array where each **row** is one run with its own `n` random points, and take the mean of each row with `axis=1`:
+The simplest way is a loop. Each time around the loop is one run: it makes a 1D array of `n` random points, computes one area and keeps it in a list:
+
+```python
+runs = 1000
+n = 1000
+
+areas = []
+for i in range(runs):
+    x = np.random.uniform(a, b, n)            # one run: a 1D array of n points
+    areas.append((b - a) * np.mean(f(x)))     # one area for this run
+
+areas = np.array(areas)
+print(np.mean(areas))  # e.g. 0.8811
+print(np.std(areas))   # e.g. 0.0221
+```
+
+Notice that there are really two loops here. The loop over the `n` points of each run is already gone: NumPy handles the whole 1D array at once. Only the loop over the runs is left.
+
+A **2D array** removes that second loop too. Each **row** is one run with its own `n` random points, so all 1,000 runs are made together. `axis=1` takes the mean of each row, giving one area for each run:
 
 ```python
 runs = 1000
