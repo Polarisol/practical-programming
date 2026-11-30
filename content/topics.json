@@ -134,7 +134,8 @@
           "only": [
             "Study Bot",
             "topics/statistics_centers.md",
-            "topics/statistics_dispersion.md"
+            "topics/statistics_dispersion.md",
+            "quizzes/statistics_quiz.md"
           ]
         },
         "sympy"
@@ -426,7 +427,8 @@
           "url": "https://share.gemini.google/Na3te5L3mivE"
         }
       ],
-      "material": ["topics/statistics_centers.md", "topics/statistics_dispersion.md", "topics/statistics_bayes.md"]
+      "material": ["topics/statistics_centers.md", "topics/statistics_dispersion.md", "topics/statistics_bayes.md"],
+      "quizzes": ["quizzes/statistics_quiz.md"]
     },
     
     {
