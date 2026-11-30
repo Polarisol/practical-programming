@@ -393,6 +393,7 @@
         }
       ],
       "material": ["topics/monte_carlo_intro.md"],
+      "quizzes": ["quizzes/monte_carlo_quiz.md"],
       "simulations": [
         {
           "title": "Estimating π with darts",
