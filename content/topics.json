@@ -447,7 +447,8 @@
           "url": "https://share.gemini.google/adShjXgLziES"
         }
       ],
-      "material": ["topics/sympy_intro.md", "topics/sympy_basics.md"]
+      "material": ["topics/sympy_intro.md", "topics/sympy_basics.md"],
+      "quizzes": ["quizzes/sympy_quiz.md"]
     },
     
     {
