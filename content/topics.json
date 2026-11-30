@@ -392,7 +392,7 @@
           "url": "https://share.gemini.google/lXTjygXg9D2n"
         }
       ],
-      "material": ["topics/monte_carlo_intro.md"],
+      "material": ["topics/monte_carlo_intro.md", "topics/monte_carlo_python.md", "topics/monte_carlo_schedule_risk.md"],
       "quizzes": ["quizzes/monte_carlo_quiz.md"],
       "simulations": [
         {
