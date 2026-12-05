@@ -24,7 +24,7 @@ KNN עונה בשלושה צעדים:
 
 ![רשת עם שתי נקודות, A ב-2, 1 ו-B ב-6, 4. קו כתום מקווקו למטה מראה הפרש של 4 בתכונה הראשונה. קו כחול מקווקו כלפי מעלה מראה הפרש של 3 בתכונה השנייה. הקו הירוק הישר בין A ל-B הוא המרחק: השורש של 4 בריבוע ועוד 3 בריבוע, כלומר השורש של 25, כלומר 5. עם יותר תכונות, מוסיפים עוד ריבועים](content/images/ml_knn_distance_he.svg)
 
-לוקחים את ההפרש בכל תכונה, מעלים כל אחד בריבוע, מחברים, ומוציאים שורש. זה נקרא **מרחק אוקלידי** (Euclidean Distance). ב-Python אפשר לחשב אותו עם `math.dist`.
+לוקחים את ההפרש בכל תכונה, מעלים כל אחד בריבוע, מחברים, ומוציאים שורש. זה נקרא **מרחק אוקלידי** (Euclidean Distance), ו-scikit-learn מחשבת אותו בשבילכם.
 
 מכיוון שמחשבים הפרשים, כל תכונה חייבת להיות **מספר**. עמודה כמו "צבע" או "עיר" צריך קודם להפוך למספרים.
 
@@ -64,53 +64,19 @@ KNN מודד מרחקים, ולכן הוא רגיש מאוד ל**יחידות** 
 
 לנתונים טבלאיים קטנים ובינוניים, KNN הוא מודל ראשון מצוין, וציון בסיס טוב שמודלים אחרים צריכים לנצח.
 
-## KNN ב-Python רגיל
-
-KNN כל כך פשוט, שאפשר לכתוב אותו בעצמנו בכמה שורות, בלי שום ספרייה. הנה כמה חתולים וכלבים, לפי משקל וגובה, וכלב קטן ומוזר אחד (`[8, 30]`):
-
-```python
-import math
-from collections import Counter
-
-# each animal: [weight in kg, height in cm]
-animals = [[4, 25], [5, 23], [3, 22], [6, 28], [30, 60], [25, 55], [35, 65], [8, 30]]
-labels  = ["cat", "cat", "cat", "cat", "dog", "dog", "dog", "dog"]
-
-def predict(new, k):
-    distances = []
-    for point, label in zip(animals, labels):
-        distances.append((math.dist(new, point), label))
-    distances.sort()                          # closest first
-    votes = [label for d, label in distances[:k]]
-    print(votes)
-    return Counter(votes).most_common(1)[0][0]
-
-print(predict([7.5, 29], k=1))
-print(predict([7.5, 29], k=3))
-```
-
-```
-['dog']
-dog
-['dog', 'cat', 'cat']
-cat
-```
-
-עם k = 1, הכלב הקטן והמוזר הוא היחיד שנחשב. עם k = 3, שני חתולים מנצחים אותו בהצבעה. בדיוק הסיפור של התרשים למעלה.
-
 ## KNN עם scikit-learn
 
-בפרויקטים אמיתיים משתמשים ב-scikit-learn. אם היא עוד לא בפרויקט שלכם, מוסיפים אותה מתוך תיקיית הפרויקט:
+בפרויקטים אמיתיים לא כותבים KNN בעצמנו: משתמשים ב-scikit-learn. אם היא עוד לא בפרויקט שלכם, מוסיפים אותה מתוך תיקיית הפרויקט:
 
 ```bash
 uv add scikit-learn
 ```
 
-נעבור על כל תהליך העבודה מהפריט על scikit-learn, על מאגר נתונים אמיתי: פרחי ה**אירוס** (Iris) המפורסמים. יש בו 150 פרחי אירוס מ-3 מינים, ו-4 מדידות של כל פרח: האורך והרוחב של **עלי הגביע** (העלים הירוקים שמתחת לפרח) ושל **עלי הכותרת**. המטרה שלנו: למדוד פרח ולתת למודל להגיד לנו מה המין שלו. כל החלקים למטה הם תוכנית אחת, אז הריצו אותם אחד אחרי השני באותו קובץ.
+נעבור על השלבים מהפריט "תהליך הלמידה המונחית", על מאגר נתונים אמיתי: פרחי ה**אירוס** (Iris) המפורסמים. יש בו 150 פרחי אירוס מ-3 מינים, ו-4 מדידות של כל פרח: האורך והרוחב של **עלי הגביע** (העלים הירוקים שמתחת לפרח) ושל **עלי הכותרת**. המטרה שלנו: למדוד פרח ולתת למודל להגיד לנו מה המין שלו. כל החלקים למטה הם תוכנית אחת, אז הריצו אותם אחד אחרי השני באותו קובץ.
 
-### 1. משיגים את הנתונים
+### 1. מוציאים את X ואת y
 
-מאגר הנתונים מגיע עם scikit-learn:
+מאגר הנתונים מגיע עם scikit-learn, כבר מחולק לתכונות ולתשובות:
 
 ```python
 from sklearn.datasets import load_iris
@@ -133,7 +99,7 @@ print(X[0], y[0])
 
 X היא טבלה עם 150 שורות (פרחים) ו-4 עמודות (מדידות). ב-y נמצאות התשובות כמספרים: 0, 1 או 2, שמייצגים את 3 המינים שב-`target_names`. הפרח הראשון הוא setosa.
 
-### 2. מפצלים אותם
+### 2. מפצלים
 
 אנחנו מסתירים רבע מהפרחים בתור סט בדיקה:
 
@@ -152,36 +118,90 @@ print(len(X_train), "flowers to learn from,", len(X_test), "for the test")
 
 `stratify=y` שומר על אותו תמהיל של מינים בשני החלקים, ו-`random_state=42` גורם לערבוב להיות זהה בכל הרצה של התוכנית, כך שתקבלו את אותם מספרים כמו כאן.
 
-### 3. מכינים, בוחרים מודל ומאמנים
+### 3. מנרמלים
 
-אנחנו צריכים שני שלבים: לנרמל את העמודות, ואחר כך KNN. **צינור** (Pipeline) מדביק אותם למודל אחד, כך שפרחים חדשים תמיד ינורמלו בדיוק כמו פרחי האימון:
+KNN מודד מרחקים, ולכן אנחנו מביאים את כל העמודות לאותו קנה מידה עם `StandardScaler`:
 
 ```python
-from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
+
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+print(X_train[0], "->", X_train_scaled[0].round(2))
+```
+
+```
+[7.4 2.8 6.1 1.9] -> [ 1.79 -0.6   1.32  0.92]
+```
+
+שימו לב לשתי השורות. על סט האימון קוראים ל-**fit_transform**: הכלי לומד את הממוצע ואת הפיזור של כל עמודה (fit) ואז משנה את קנה המידה של העמודות (transform). על סט הבדיקה קוראים רק ל-**transform**, עם מה שהוא למד מסט האימון. סט הבדיקה הוא המבחן, ולכן שום דבר ממנו לא אמור לדלוף להכנת הנתונים. מספר חיובי אומר "מעל הממוצע של פרחי האימון", ומספר שלילי אומר "מתחתיו".
+
+### 4. מאמנים
+
+עכשיו יוצרים את המודל, בוחרים k, ומאמנים אותו על סט האימון המנורמל:
+
+```python
 from sklearn.neighbors import KNeighborsClassifier
 
-model = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=5))
-model.fit(X_train, y_train)
+model = KNeighborsClassifier(n_neighbors=5)
+model.fit(X_train_scaled, y_train)
 ```
 
-`n_neighbors` הוא ה-k. זכרו שב-KNN, ה-`fit` רק שומר את פרחי האימון (אחרי שנרמל אותם).
+`n_neighbors` הוא ה-k. זכרו שב-KNN, ה-`fit` לא באמת לומד כלום: הוא רק שומר את פרחי האימון המנורמלים.
 
-### 4. בודקים אותו
+### 5. חוזים
+
+שואלים את המודל על פרחי הבדיקה. הוא מקבל רק את X, אף פעם לא את התשובות:
 
 ```python
-print("Test accuracy:", round(model.score(X_test, y_test), 3))
+y_pred = model.predict(X_test_scaled)
+
+print("predicted:", y_pred[:10])
+print("real:     ", y_test[:10])
 ```
 
 ```
-Test accuracy: 0.921
+predicted: [0 1 1 1 0 1 1 2 2 2]
+real:      [0 1 1 1 0 1 2 2 2 2]
 ```
 
-המודל צדק ב-92.1% מפרחי הבדיקה, 35 מתוך 38, פרחים שהוא לא ראה אף פעם.
+אלה 10 פרחי הבדיקה הראשונים. המודל צדק ב-9 מהם. הפרח השביעי הוא בעצם virginica (2), והמודל אמר versicolor (1).
 
-### 5. משתמשים בו
+### 6. מחשבים מדדים
 
-עכשיו אנחנו מודדים שלושה פרחים חדשים בגינה ושואלים את המודל:
+עכשיו משווים את כל התחזיות לתשובות האמיתיות:
+
+```python
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+
+print("Accuracy:", round(accuracy_score(y_test, y_pred), 3))
+print(confusion_matrix(y_test, y_pred))
+print(classification_report(y_test, y_pred, target_names=iris.target_names))
+```
+
+```
+Accuracy: 0.921
+[[12  0  0]
+ [ 0 13  0]
+ [ 0  3 10]]
+              precision    recall  f1-score   support
+
+      setosa       1.00      1.00      1.00        12
+  versicolor       0.81      1.00      0.90        13
+   virginica       1.00      0.77      0.87        13
+
+    accuracy                           0.92        38
+   macro avg       0.94      0.92      0.92        38
+weighted avg       0.94      0.92      0.92        38
+```
+
+המודל צדק ב-92.1% מפרחי הבדיקה, 35 מתוך 38, פרחים שהוא לא ראה אף פעם. מטריצת הבלבול מראה בדיוק איפה 3 הטעויות: השורות הן המינים האמיתיים והעמודות הן מה שהמודל אמר, וכל 3 הטעויות הן פרחי virginica שהוא קרא להם versicolor. פרחי ה-setosa קלים, והוא צדק בכולם. מה המשמעות של precision, recall ו-F1 מוסבר בפריט "כמה טוב המודל שלי? - סיווג".
+
+### 7. משתמשים בו
+
+עכשיו אנחנו מודדים שלושה פרחים חדשים בגינה ושואלים את המודל. פרחים חדשים עוברים קודם דרך **אותו כלי נרמול**, עם transform בלבד:
 
 ```python
 # [sepal length, sepal width, petal length, petal width] in cm
@@ -189,9 +209,10 @@ new_flowers = [[5.0, 3.5, 1.4, 0.3],
                [6.0, 2.9, 4.5, 1.5],
                [6.3, 2.8, 4.9, 1.7]]
 
-answers = model.predict(new_flowers)
+new_scaled = scaler.transform(new_flowers)
+answers = model.predict(new_scaled)
 print(iris.target_names[answers])
-print(model.predict_proba(new_flowers))
+print(model.predict_proba(new_scaled))
 ```
 
 ```
@@ -203,16 +224,19 @@ print(model.predict_proba(new_flowers))
 
 `predict` נותן את המין. `predict_proba` מראה את ההצבעה שמאחורי כל תשובה: שורה לכל פרח, ועמודה לכל מין. ב-KNN אלה פשוט החלקים של קולות השכנים. שני הפרחים הראשונים קיבלו את כל 5 הקולות. השלישי היה צמוד: 4 שכנים אמרו virginica ואחד אמר versicolor, ולכן 0.8 ו-0.2. הצבעה כזו אומרת לסמוך על התשובה קצת פחות.
 
-### 6. בוחרים k בלי להציץ
+### 8. בוחרים k בלי להציץ
 
-האם 5 הוא ה-k הטוב ביותר? אסור לנסות הרבה ערכים ולבחור את זה שמצליח הכי טוב על סט הבדיקה, כי אז סט הבדיקה מפסיק להיות מבחן הוגן. במקום זה משתמשים ב**אימות צולב** (Cross-Validation) על סט האימון בלבד:
+האם 5 הוא ה-k הטוב ביותר? אסור לנסות הרבה ערכים ולבחור את זה שמצליח הכי טוב על סט הבדיקה, כי אז סט הבדיקה מפסיק להיות מבחן הוגן. במקום זה משתמשים ב**אימות צולב** (Cross-Validation) על סט האימון בלבד.
+
+יש כאן מלכודת אחת. אימות צולב חותך את סט האימון לחלקים, ובכל פעם חלק אחד משחק את התפקיד של סט בדיקה קטן. לכן כלי הנרמול צריך ללמוד רק מהחלקים האחרים, בכל פעם מחדש. **צינור** (Pipeline) דואג לזה: הוא מדביק את כלי הנרמול ואת המודל לאובייקט אחד, וכל fit מריץ את שניהם בדיוק על השורות הנכונות:
 
 ```python
+from sklearn.pipeline import make_pipeline
 from sklearn.model_selection import cross_val_score
 
 for k in [1, 3, 5, 7, 9, 11, 15, 25, 51]:
-    model = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=k))
-    scores = cross_val_score(model, X_train, y_train, cv=5)
+    pipe = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=k))
+    scores = cross_val_score(pipe, X_train, y_train, cv=5)
     print(f"k={k:2}  average accuracy: {scores.mean():.3f}")
 ```
 
@@ -228,21 +252,27 @@ k=25  average accuracy: 0.902
 k=51  average accuracy: 0.849
 ```
 
-`cross_val_score` מפצלת את סט האימון ל-5 חלקים, מאמנת 5 פעמים, בכל פעם בודקת על חלק אחר, ומחזירה את 5 הציונים. אפשר לראות במספרים את הסיפור של "איך בוחרים את k": הערכים שבאמצע מצליחים הכי טוב, ו-k גדול מדי נהיה גרוע יותר ויותר. (אירוס הוא מאגר נתונים קל, אז אפילו k = 1 מצליח כאן יפה. בנתונים מבולגנים יותר, k קטן מדי סובל יותר.)
+שימו לב שנותנים לצינור את `X_train`, ולא את `X_train_scaled`: הצינור מנרמל בעצמו. `cross_val_score` מפצלת את סט האימון ל-5 חלקים, מאמנת 5 פעמים, בכל פעם בודקת על חלק אחר, ומחזירה את 5 הציונים. אפשר לראות במספרים את הסיפור של "איך בוחרים את k": הערכים שבאמצע מצליחים הכי טוב, ו-k גדול מדי נהיה גרוע יותר ויותר. (אירוס הוא מאגר נתונים קל, אז אפילו k = 1 מצליח כאן יפה. בנתונים מבולגנים יותר, k קטן מדי סובל יותר.)
 
-אנחנו בוחרים k = 7, מאמנים שוב על כל סט האימון, ורק עכשיו, פעם אחת, בודקים על סט הבדיקה:
+אנחנו בוחרים k = 7, מאמנים שוב על כל סט האימון המנורמל, ורק עכשיו, פעם אחת, בודקים על סט הבדיקה:
 
 ```python
-model = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=7))
-model.fit(X_train, y_train)
-print("Test accuracy:", round(model.score(X_test, y_test), 3))
+model = KNeighborsClassifier(n_neighbors=7)
+model.fit(X_train_scaled, y_train)
+y_pred = model.predict(X_test_scaled)
+
+print("Accuracy:", round(accuracy_score(y_test, y_pred), 3))
+print(confusion_matrix(y_test, y_pred))
 ```
 
 ```
-Test accuracy: 0.947
+Accuracy: 0.947
+[[12  0  0]
+ [ 0 13  0]
+ [ 0  2 11]]
 ```
 
-94.7%, כלומר 36 מתוך 38 פרחי הבדיקה. האם זה טוב? ואילו פרחים הוא מבלבל עם אילו? הדיוק לבדו לא אומר. זו השאלה של הפריט הבא, "כמה טוב המודל שלי?".
+94.7%, כלומר 36 מתוך 38 פרחי הבדיקה. עוד virginica אחד מזוהה עכשיו נכון.
 
 ### חיזוי של מספרים
 
@@ -253,6 +283,6 @@ KNN יודע לחזות גם מספרים, עם `KNeighborsRegressor` מאותו
 - **KNN** מסווג דגימה חדשה לפי הצבעת הרוב של **k השכנים הקרובים** שלה בנתוני האימון.
 - "קרוב" הוא בדרך כלל המרחק בקו ישר (**מרחק אוקלידי**), ולכן כל התכונות חייבות להיות מספרים.
 - **k** הוא היפר-פרמטר: קטן מדי הולך אחרי הרעש, גדול מדי מטשטש הכל. בוחרים אותו עם **אימות צולב**, ועם שתי מחלקות בוחרים k אי-זוגי.
-- תמיד **מנרמלים** קודם את העמודות (`StandardScaler`), ועדיף בתוך **צינור**.
+- תמיד **מנרמלים** קודם את העמודות (`StandardScaler`): fit_transform על סט האימון, ורק transform על סט הבדיקה ועל נתונים חדשים. באימות צולב שמים את כלי הנרמול ואת המודל ב**צינור**.
 - KNN הוא **לומד עצלן**: ה-fit רק שומר את הנתונים, והעבודה קורית ב-predict.
-- ב-scikit-learn: `KNeighborsClassifier(n_neighbors=k)` לקטגוריות, ו-`KNeighborsRegressor` למספרים.
+- ב-scikit-learn: `KNeighborsClassifier(n_neighbors=k)` לקטגוריות, ו-`KNeighborsRegressor` למספרים. אחר כך fit, predict, ובדיקה עם `accuracy_score`, `confusion_matrix` ו-`classification_report`.

@@ -24,7 +24,7 @@ Each sample is a list of numbers, its features, so we can think of it as a point
 
 ![A grid with two points, A at 2, 1 and B at 6, 4. A dashed orange line along the bottom shows a difference of 4 in the first feature. A dashed blue line going up shows a difference of 3 in the second feature. The green straight line between A and B is the distance: the square root of 4 squared plus 3 squared, which is the square root of 25, which is 5. With more features, you add more squares](content/images/ml_knn_distance.svg)
 
-Take the difference in every feature, square each one, add them up, and take the square root. This is called the **Euclidean distance**. Python can compute it for you with `math.dist`.
+Take the difference in every feature, square each one, add them up, and take the square root. This is called the **Euclidean distance**, and scikit-learn computes it for you.
 
 Since we compute differences, every feature has to be a **number**. A column like "color" or "city" has to be turned into numbers first.
 
@@ -64,53 +64,19 @@ This has a price:
 
 For small and medium tabular datasets, KNN is a great first model and a good baseline to beat.
 
-## KNN in plain Python
-
-KNN is so simple that we can write it ourselves in a few lines, without any library. Here are some cats and dogs, by weight and height, and one odd little dog (`[8, 30]`):
-
-```python
-import math
-from collections import Counter
-
-# each animal: [weight in kg, height in cm]
-animals = [[4, 25], [5, 23], [3, 22], [6, 28], [30, 60], [25, 55], [35, 65], [8, 30]]
-labels  = ["cat", "cat", "cat", "cat", "dog", "dog", "dog", "dog"]
-
-def predict(new, k):
-    distances = []
-    for point, label in zip(animals, labels):
-        distances.append((math.dist(new, point), label))
-    distances.sort()                          # closest first
-    votes = [label for d, label in distances[:k]]
-    print(votes)
-    return Counter(votes).most_common(1)[0][0]
-
-print(predict([7.5, 29], k=1))
-print(predict([7.5, 29], k=3))
-```
-
-```
-['dog']
-dog
-['dog', 'cat', 'cat']
-cat
-```
-
-With k = 1, the odd little dog is the only one that counts. With k = 3, two cats outvote it. Exactly the story of the diagram above.
-
 ## KNN with scikit-learn
 
-In real projects we use scikit-learn. If it isn't in your project yet, add it from the project folder:
+In real projects we don't write KNN ourselves: we use scikit-learn. If it isn't in your project yet, add it from the project folder:
 
 ```bash
 uv add scikit-learn
 ```
 
-We'll go through the whole workflow from the scikit-learn item on a real dataset: the famous **Iris** flowers. It has 150 iris flowers of 3 species, and 4 measurements of each flower: the length and width of its **sepals** (the green leaves under the flower) and of its **petals**. Our goal: measure a flower and let the model tell us its species. All the pieces below are one program, so run them one after the other in the same file.
+We'll go through the steps from "The Supervised Learning Process" on a real dataset: the famous **Iris** flowers. It has 150 iris flowers of 3 species, and 4 measurements of each flower: the length and width of its **sepals** (the green leaves under the flower) and of its **petals**. Our goal: measure a flower and let the model tell us its species. All the pieces below are one program, so run them one after the other in the same file.
 
-### 1. Get the data
+### 1. Get X and y
 
-The dataset comes with scikit-learn:
+The dataset comes with scikit-learn, already split into the features and the answers:
 
 ```python
 from sklearn.datasets import load_iris
@@ -133,7 +99,7 @@ print(X[0], y[0])
 
 X is a table with 150 rows (flowers) and 4 columns (measurements). y holds the answers as numbers: 0, 1 or 2, which stand for the 3 species in `target_names`. The first flower is a setosa.
 
-### 2. Split it
+### 2. Split
 
 We hide a quarter of the flowers as a test set:
 
@@ -152,36 +118,90 @@ print(len(X_train), "flowers to learn from,", len(X_test), "for the test")
 
 `stratify=y` keeps the same mix of species in both parts, and `random_state=42` makes the shuffle the same every time you run the program, so you get the same numbers as here.
 
-### 3. Prepare, pick a model and train
+### 3. Scale
 
-We need two steps: scale the columns, then KNN. A **pipeline** glues them into one model, so new flowers will always be scaled exactly like the training flowers:
+KNN measures distances, so we put all the columns on the same scale with `StandardScaler`:
 
 ```python
-from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
+
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
+print(X_train[0], "->", X_train_scaled[0].round(2))
+```
+
+```
+[7.4 2.8 6.1 1.9] -> [ 1.79 -0.6   1.32  0.92]
+```
+
+Look carefully at the two lines. On the train set we call **fit_transform**: the scaler learns the average and the spread of every column (fit) and then scales the columns (transform). On the test set we only call **transform**, with what it learned from the train set. The test set is the exam, so nothing about it may leak into the preparation. A positive number means "above the average of the train flowers", and a negative one means "below it".
+
+### 4. Train
+
+Now we create the model, choose k, and train it on the scaled train set:
+
+```python
 from sklearn.neighbors import KNeighborsClassifier
 
-model = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=5))
-model.fit(X_train, y_train)
+model = KNeighborsClassifier(n_neighbors=5)
+model.fit(X_train_scaled, y_train)
 ```
 
-`n_neighbors` is the k. Remember that for KNN, `fit` only stores the training flowers (after scaling them).
+`n_neighbors` is the k. Remember that for KNN, `fit` doesn't really learn anything: it only stores the scaled train flowers.
 
-### 4. Evaluate it
+### 5. Predict
+
+We ask the model about the test flowers. It only gets X, never the answers:
 
 ```python
-print("Test accuracy:", round(model.score(X_test, y_test), 3))
+y_pred = model.predict(X_test_scaled)
+
+print("predicted:", y_pred[:10])
+print("real:     ", y_test[:10])
 ```
 
 ```
-Test accuracy: 0.921
+predicted: [0 1 1 1 0 1 1 2 2 2]
+real:      [0 1 1 1 0 1 2 2 2 2]
 ```
 
-The model got 92.1% of the test flowers right, 35 of the 38, flowers it has never seen.
+Here are the first 10 test flowers. The model got 9 of them right. The 7th one is really a virginica (2), and the model said versicolor (1).
 
-### 5. Use it
+### 6. Get the metrics
 
-Now we measure three new flowers in the garden and ask the model:
+Now we compare all the predictions to the real answers:
+
+```python
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+
+print("Accuracy:", round(accuracy_score(y_test, y_pred), 3))
+print(confusion_matrix(y_test, y_pred))
+print(classification_report(y_test, y_pred, target_names=iris.target_names))
+```
+
+```
+Accuracy: 0.921
+[[12  0  0]
+ [ 0 13  0]
+ [ 0  3 10]]
+              precision    recall  f1-score   support
+
+      setosa       1.00      1.00      1.00        12
+  versicolor       0.81      1.00      0.90        13
+   virginica       1.00      0.77      0.87        13
+
+    accuracy                           0.92        38
+   macro avg       0.94      0.92      0.92        38
+weighted avg       0.94      0.92      0.92        38
+```
+
+The model got 92.1% of the test flowers right, 35 of the 38, flowers it has never seen. The confusion matrix shows exactly where the 3 mistakes are: the rows are the real species and the columns are what the model said, and all 3 mistakes are virginicas that it called versicolor. The setosas are easy, and it got all of them. What precision, recall and F1 mean is explained in the item "How Good Is My Model? - Classification".
+
+### 7. Use it
+
+Now we measure three new flowers in the garden and ask the model. New flowers go through the **same scaler** first, with transform only:
 
 ```python
 # [sepal length, sepal width, petal length, petal width] in cm
@@ -189,9 +209,10 @@ new_flowers = [[5.0, 3.5, 1.4, 0.3],
                [6.0, 2.9, 4.5, 1.5],
                [6.3, 2.8, 4.9, 1.7]]
 
-answers = model.predict(new_flowers)
+new_scaled = scaler.transform(new_flowers)
+answers = model.predict(new_scaled)
 print(iris.target_names[answers])
-print(model.predict_proba(new_flowers))
+print(model.predict_proba(new_scaled))
 ```
 
 ```
@@ -203,16 +224,19 @@ print(model.predict_proba(new_flowers))
 
 `predict` gives the species. `predict_proba` shows the vote behind each answer: one row per flower, one column per species. For KNN these are simply the shares of the neighbors' votes. The first two flowers got all 5 votes. The third one was a close call: 4 neighbors said virginica and 1 said versicolor, so 0.8 and 0.2. A vote like that tells you to trust the answer a little less.
 
-### 6. Choose k without peeking
+### 8. Choose k without peeking
 
-Is 5 the best k? We must not try many values and pick the one that does best on the test set, because then the test set stops being an honest exam. Instead we use **cross-validation** on the train set only:
+Is 5 the best k? We must not try many values and pick the one that does best on the test set, because then the test set stops being an honest exam. Instead we use **cross-validation** on the train set only.
+
+There is one catch. Cross-validation cuts the train set into parts, and each time one part plays the role of a small test set. So the scaler must learn only from the other parts, every time again. A **pipeline** takes care of that: it glues the scaler and the model into one object, and every fit runs both of them on exactly the right rows:
 
 ```python
+from sklearn.pipeline import make_pipeline
 from sklearn.model_selection import cross_val_score
 
 for k in [1, 3, 5, 7, 9, 11, 15, 25, 51]:
-    model = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=k))
-    scores = cross_val_score(model, X_train, y_train, cv=5)
+    pipe = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=k))
+    scores = cross_val_score(pipe, X_train, y_train, cv=5)
     print(f"k={k:2}  average accuracy: {scores.mean():.3f}")
 ```
 
@@ -228,21 +252,27 @@ k=25  average accuracy: 0.902
 k=51  average accuracy: 0.849
 ```
 
-`cross_val_score` splits the train set into 5 parts, trains 5 times, each time checking on a different part, and returns the 5 scores. You can see the story of "Choosing k" in the numbers: the middle values do best, and a k that is too big gets worse and worse. (Iris is an easy dataset, so even k = 1 does well here. On messier data, a k that is too small suffers more.)
+Note that we give the pipeline `X_train`, not `X_train_scaled`: the pipeline scales by itself. `cross_val_score` splits the train set into 5 parts, trains 5 times, each time checking on a different part, and returns the 5 scores. You can see the story of "Choosing k" in the numbers: the middle values do best, and a k that is too big gets worse and worse. (Iris is an easy dataset, so even k = 1 does well here. On messier data, a k that is too small suffers more.)
 
-We pick k = 7, train once more on the whole train set, and only now, once, check on the test set:
+We pick k = 7, train once more on the whole scaled train set, and only now, once, check on the test set:
 
 ```python
-model = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=7))
-model.fit(X_train, y_train)
-print("Test accuracy:", round(model.score(X_test, y_test), 3))
+model = KNeighborsClassifier(n_neighbors=7)
+model.fit(X_train_scaled, y_train)
+y_pred = model.predict(X_test_scaled)
+
+print("Accuracy:", round(accuracy_score(y_test, y_pred), 3))
+print(confusion_matrix(y_test, y_pred))
 ```
 
 ```
-Test accuracy: 0.947
+Accuracy: 0.947
+[[12  0  0]
+ [ 0 13  0]
+ [ 0  2 11]]
 ```
 
-94.7%, 36 of the 38 test flowers. Is that good? And which flowers does it confuse with which? Accuracy alone doesn't say. That is the question of the next item, "How Good Is My Model?".
+94.7%, 36 of the 38 test flowers. One more virginica is now recognized correctly.
 
 ### Predicting numbers
 
@@ -253,6 +283,6 @@ KNN can predict numbers too, with `KNeighborsRegressor` from the same module. In
 - **KNN** classifies a new sample by the majority vote of its **k nearest neighbors** in the training data.
 - "Near" is usually the straight-line (**Euclidean**) distance, so all the features must be numbers.
 - **k** is a hyperparameter: too small follows the noise, too big blurs everything. Choose it with **cross-validation**, and use an odd k for two classes.
-- Always **scale** the columns first (`StandardScaler`), best inside a **pipeline**.
+- Always **scale** the columns first (`StandardScaler`): fit_transform on the train set, only transform on the test set and on new data. With cross-validation, put the scaler and the model in a **pipeline**.
 - KNN is a **lazy learner**: fit only stores the data, and the work happens in predict.
-- In scikit-learn: `KNeighborsClassifier(n_neighbors=k)` for categories, `KNeighborsRegressor` for numbers.
+- In scikit-learn: `KNeighborsClassifier(n_neighbors=k)` for categories, `KNeighborsRegressor` for numbers. Then fit, predict, and check with `accuracy_score`, `confusion_matrix` and `classification_report`.

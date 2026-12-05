@@ -509,7 +509,13 @@
           "url": "https://xxxxxxx"
         }
       ],
-      "material": ["topics/ml_model_types.md", "topics/ml_sklearn.md", "topics/ml_knn.md", "topics/ml_confusion_matrix.md", "topics/ml_regression_metrics.md"],
+      "material": ["topics/ml_model_types.md", "topics/ml_sklearn.md", "topics/ml_supervised_process.md", "topics/ml_knn.md", "topics/ml_confusion_matrix.md", "topics/ml_regression_metrics.md"],
+      "files": [
+        {
+          "label": "penguins.csv",
+          "file": "files/penguins.csv"
+        }
+      ],
       "simulations": [
         {
           "title": "Handwritten digit recognition",
