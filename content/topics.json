@@ -140,6 +140,16 @@
         },
         "sympy"
       ]
+    },
+    {
+      "title": "Lesson 7 - Pandas and Machine Learning",
+      "title_he": "שיעור 7 - Pandas ולמידת מכונה",
+      "blurb": "Working with data: loading and exploring tables with Pandas, then teaching a computer to learn from data with scikit-learn and checking how good the model is.",
+      "blurb_he": "עובדים עם נתונים: טוענים וחוקרים טבלאות עם Pandas, ואחר כך מלמדים את המחשב ללמוד מנתונים עם scikit-learn ובודקים כמה המודל טוב.",
+      "items": [
+        "pandas",
+        "machine-learning"
+      ]
     }
   ],
   "topics": [
