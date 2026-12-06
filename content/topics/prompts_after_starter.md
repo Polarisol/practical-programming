@@ -1,4 +1,4 @@
-# Prompts after the starter GUI
+# Prompts after the starter GUI - Allowed from lesson 6
 
 > **Important:** Use the prompts in this item only after you have mastered the material learned earlier in the course, and only once the lecturer allows it.
 
