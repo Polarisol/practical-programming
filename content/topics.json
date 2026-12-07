@@ -491,7 +491,7 @@
           "label_he": "בוט לימוד",
           "description": "I can help you study, teach you and quiz you on Pandas.",
           "description_he": "אני יכול לעזור לכם ללמוד, ללמד אתכם ולבחון אתכם על Pandas.",
-          "url": "https://xxxxxxx"
+          "url": "https://share.gemini.google/I0DaDYEAvWvX"
         }
       ],
       "material": ["topics/pandas_basics.md"],
@@ -516,7 +516,7 @@
           "label_he": "בוט לימוד",
           "description": "I can help you study, teach you and quiz you on Machine Learning.",
           "description_he": "אני יכול לעזור לכם ללמוד, ללמד אתכם ולבחון אתכם על למידת מכונה.",
-          "url": "https://xxxxxxx"
+          "url": "https://share.gemini.google/pDeb2SfYYnSC"
         }
       ],
       "material": ["topics/ml_model_types.md", "topics/ml_sklearn.md", "topics/ml_supervised_process.md", "topics/ml_knn.md", "topics/ml_confusion_matrix.md", "topics/ml_regression_metrics.md"],
