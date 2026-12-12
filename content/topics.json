@@ -125,7 +125,8 @@
             "Numpy in 40 minutes",
             "NumPy intro",
             "topics/numpy_basics.md",
-            "topics/numpy_random_numbers.md"
+            "topics/numpy_random_numbers.md",
+            "quizzes/numpy_quiz.md"
           ]
         },
         "monte-carlo",
