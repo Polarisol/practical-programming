@@ -96,26 +96,44 @@ response = chat.send_message(["What is in this loaded image?", my_image])
 
 On its own, an LLM can only write text. It can't check the time, read our files or change anything in our program. **Tools** solve this. A tool is a regular Python function that we hand to the model. When the model decides the function would help answer the user, it asks to call it, the function runs in *our* program, and its return value goes back to the model, which then writes its answer.
 
-This is how a chatbot becomes an assistant that actually *does* things: turns on a light, looks something up in a database, saves a file, or (in the example below) warms the room.
+This is how a chatbot becomes an assistant that actually *does* things: turns on a light, looks something up in a database, saves a file, or (in the example below) checks and changes the room temperature.
 
 A few things matter here:
 
 - The **docstring** of the function is how the model knows what the tool does and when to use it, so write it clearly.
-- The **type hints** (like `-> str`) tell the model what the function returns.
+- The **type hints** (like `new_temperature: int` and `-> str`) tell the model what the function receives and returns.
 - We pass the functions in `tools=[...]`, and the library runs them for us automatically.
 
 ```python
 temperature = 20
-def make_warm() -> str:
-    ''' This tool warms the room by one degree, and should be used if the user is feeling cold.'''
+def change_temperature(new_temperature: int) -> str:
+    ''' This tool changes the temperature in the room. Use this tool when the user wants to adjust the room temperature.
+    
+    Args:
+        new_temperature (int): The desired new temperature for the room.
+
+    Returns:
+        str: A message indicating the new temperature.
+    '''
     global temperature
-    temperature += 1
-    return f"The temperature is now {temperature} degrees." # this goes to the LLM
+    temperature = new_temperature
+    print('change_temperature called with new_temperature:', new_temperature)
+    return f"The temperature is now set to {temperature} degrees." # this goes to the LLM
+
+def check_temperature() -> str:
+    ''' This tool checks the current temperature in the room.
+
+    Returns:
+        str: A message indicating the current temperature.
+    '''
+    print('check_temperature called, current temperature:', temperature)
+    return f"The current temperature is {temperature} degrees." # this goes to the LLM
 
 config = types.GenerateContentConfig(
     system_instruction="You are a helpful assistant",
-    tools = [make_warm]
+    tools = [change_temperature, check_temperature]
 )
+
 chat = client.chats.create(
         model="gemini-3.5-flash-lite",
         config=config)

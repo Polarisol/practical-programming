@@ -96,26 +96,44 @@ response = chat.send_message(["What is in this loaded image?", my_image])
 
 לבד, מודל שפה יודע רק לכתוב טקסט. הוא לא יכול לבדוק מה השעה, לקרוא את הקבצים שלנו או לשנות משהו בתוכנית שלנו. **כלים** (tools) פותרים את זה. כלי הוא פונקציית Python רגילה שאנחנו נותנים למודל. כשהמודל מחליט שהפונקציה תעזור לענות למשתמש, הוא מבקש לקרוא לה, הפונקציה רצה בתוכנית *שלנו*, והערך שהיא מחזירה חוזר למודל, ורק אז הוא כותב את התשובה.
 
-כך צ'אטבוט הופך לעוזר שבאמת *עושה* דברים: מדליק אור, מחפש משהו במסד נתונים, שומר קובץ, או (בדוגמה למטה) מחמם את החדר.
+כך צ'אטבוט הופך לעוזר שבאמת *עושה* דברים: מדליק אור, מחפש משהו במסד נתונים, שומר קובץ, או (בדוגמה למטה) בודק ומשנה את הטמפרטורה בחדר.
 
 כמה דברים חשובים כאן:
 
 - ה-**docstring** של הפונקציה הוא הדרך של המודל לדעת מה הכלי עושה ומתי להשתמש בו, אז כתבו אותו בבירור.
-- **רמזי הטיפוס** (כמו `-> str`) אומרים למודל מה הפונקציה מחזירה.
+- **רמזי הטיפוס** (כמו `new_temperature: int` ו-`-> str`) אומרים למודל מה הפונקציה מקבלת ומה היא מחזירה.
 - מעבירים את הפונקציות ב-`tools=[...]`, והספרייה מריצה אותן בשבילנו אוטומטית.
 
 ```python
 temperature = 20
-def make_warm() -> str:
-    ''' This tool warms the room by one degree, and should be used if the user is feeling cold.'''
+def change_temperature(new_temperature: int) -> str:
+    ''' This tool changes the temperature in the room. Use this tool when the user wants to adjust the room temperature.
+    
+    Args:
+        new_temperature (int): The desired new temperature for the room.
+
+    Returns:
+        str: A message indicating the new temperature.
+    '''
     global temperature
-    temperature += 1
-    return f"The temperature is now {temperature} degrees." # this goes to the LLM
+    temperature = new_temperature
+    print('change_temperature called with new_temperature:', new_temperature)
+    return f"The temperature is now set to {temperature} degrees." # this goes to the LLM
+
+def check_temperature() -> str:
+    ''' This tool checks the current temperature in the room.
+
+    Returns:
+        str: A message indicating the current temperature.
+    '''
+    print('check_temperature called, current temperature:', temperature)
+    return f"The current temperature is {temperature} degrees." # this goes to the LLM
 
 config = types.GenerateContentConfig(
     system_instruction="You are a helpful assistant",
-    tools = [make_warm]
+    tools = [change_temperature, check_temperature]
 )
+
 chat = client.chats.create(
         model="gemini-3.5-flash-lite",
         config=config)
