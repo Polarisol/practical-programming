@@ -31,13 +31,12 @@ uv add google-genai python-dotenv
 A simple chat, with automatic memory of the conversation:
 
 ```python
-import os
 from dotenv import load_dotenv
 from google import genai
 
 load_dotenv()
 client = genai.Client()
-chat = client.chats.create(model="gemini-3.1-flash-lite")
+chat = client.chats.create(model="gemini-3.5-flash-lite")
 response = chat.send_message("Hello, how are you?")
 print(response.text)
 ```
@@ -55,7 +54,6 @@ print(response.text)
 Basic bot settings, which let us give the bot a character when we create it:
 
 ```python
-import os
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
@@ -65,7 +63,7 @@ client = genai.Client()
 config = types.GenerateContentConfig(
         system_instruction="You are a helpful assistant that translates English to French.")
 chat = client.chats.create(
-        model="gemini-3.1-flash-lite",
+        model="gemini-3.5-flash-lite",
         config=config)
 
 response = chat.send_message("Hello, how are you?")
@@ -81,6 +79,12 @@ print(response.text)
 Modern LLMs are **multimodal**: they understand pictures, not only text. We can send the model an image together with a question, and it answers about what it sees. This is helpful for describing a photo, reading text or numbers from a screenshot, explaining a graph we plotted, or checking what is in an image before our program does something with it.
 
 To send an image, we open it with the `PIL` library and pass a **list** to `send_message`: the question and the image together. This continues the `chat` we created above.
+
+`PIL` comes from the `pillow` package, so add it to the project first:
+
+```bash
+uv add pillow
+```
 
 ```python
 import PIL.Image
@@ -113,7 +117,7 @@ config = types.GenerateContentConfig(
     tools = [make_warm]
 )
 chat = client.chats.create(
-        model="gemini-3.1-flash-lite",
+        model="gemini-3.5-flash-lite",
         config=config)
 response = chat.send_message("Hi, I'm a bit cold")
 print(response.text)

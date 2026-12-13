@@ -31,13 +31,12 @@ uv add google-genai python-dotenv
 צ'אט פשוט (עם זיכרון אוטומטי לשיחה):
 
 ```python
-import os
 from dotenv import load_dotenv
 from google import genai
 
 load_dotenv()
 client = genai.Client()
-chat = client.chats.create(model="gemini-3.1-flash-lite")
+chat = client.chats.create(model="gemini-3.5-flash-lite")
 response = chat.send_message("Hello, how are you?")
 print(response.text)
 ```
@@ -55,7 +54,6 @@ print(response.text)
 שימוש בהגדרות בוט בסיסיות שאפשר לצרף לכל בוט בזמן היצירה:
 
 ```python
-import os
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
@@ -65,7 +63,7 @@ client = genai.Client()
 config = types.GenerateContentConfig(
         system_instruction="You are a helpful assistant that translates English to French.")
 chat = client.chats.create(
-        model="gemini-3.1-flash-lite",
+        model="gemini-3.5-flash-lite",
         config=config)
 
 response = chat.send_message("Hello, how are you?")
@@ -81,6 +79,12 @@ print(response.text)
 מודלי שפה מודרניים הם **מולטימודליים**: הם מבינים תמונות, לא רק טקסט. אפשר לשלוח למודל תמונה יחד עם שאלה, והוא עונה על מה שהוא רואה. זה שימושי כדי לתאר תמונה, לקרוא טקסט או מספרים מצילום מסך, להסביר גרף ששרטטנו, או לבדוק מה יש בתמונה לפני שהתוכנית שלנו עושה איתה משהו.
 
 כדי לשלוח תמונה, פותחים אותה עם הספרייה `PIL` ומעבירים ל-`send_message` **רשימה**: השאלה והתמונה יחד. הקוד הזה ממשיך את ה-`chat` שיצרנו למעלה.
+
+הספרייה `PIL` מגיעה מהחבילה `pillow`, ולכן קודם מוסיפים אותה לפרויקט:
+
+```bash
+uv add pillow
+```
 
 ```python
 import PIL.Image
@@ -113,7 +117,7 @@ config = types.GenerateContentConfig(
     tools = [make_warm]
 )
 chat = client.chats.create(
-        model="gemini-3.1-flash-lite",
+        model="gemini-3.5-flash-lite",
         config=config)
 response = chat.send_message("Hi, I'm a bit cold")
 print(response.text)
