@@ -149,7 +149,29 @@
       "blurb_he": "עובדים עם נתונים: טוענים וחוקרים טבלאות עם Pandas, ואחר כך מלמדים את המחשב ללמוד מנתונים עם scikit-learn ובודקים כמה המודל טוב.",
       "items": [
         "pandas",
-        "machine-learning"
+        {
+          "unit": "machine-learning",
+          "only": [
+            "Study Bot",
+            "topics/ml_model_types.md",
+            "topics/ml_sklearn.md",
+            "topics/ml_supervised_process.md",
+            "topics/ml_knn.md",
+            "topics/ml_confusion_matrix.md",
+            "topics/ml_regression_metrics.md",
+            "files/penguins.csv"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Lesson 8 - ML and LLM integration",
+      "title_he": "שיעור 8 - למידת מכונה ושילוב מודלי שפה גדולים",
+      "blurb": "Watching a neural network recognize handwritten digits, then calling large language models from our own Python programs.",
+      "blurb_he": "צופים ברשת נוירונים שמזהה ספרות בכתב יד, ואחר כך קוראים למודלי שפה גדולים מתוך תוכניות Python שלנו.",
+      "items": [
+        { "unit": "machine-learning", "only": ["Handwritten digit recognition"] },
+        "integrating-llms"
       ]
     }
   ],
