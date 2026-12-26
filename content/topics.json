@@ -165,13 +165,14 @@
       ]
     },
     {
-      "title": "Lesson 8 - ML and LLM integration",
-      "title_he": "שיעור 8 - למידת מכונה ושילוב מודלי שפה גדולים",
-      "blurb": "Watching a neural network recognize handwritten digits, then calling large language models from our own Python programs.",
-      "blurb_he": "צופים ברשת נוירונים שמזהה ספרות בכתב יד, ואחר כך קוראים למודלי שפה גדולים מתוך תוכניות Python שלנו.",
+      "title": "Lesson 8 - ML, LLM integration and SQL",
+      "title_he": "שיעור 8 - למידת מכונה, שילוב מודלי שפה גדולים ו-SQL",
+      "blurb": "Watching a neural network recognize handwritten digits, calling large language models from our own Python programs, and storing data in a database with SQL.",
+      "blurb_he": "צופים ברשת נוירונים שמזהה ספרות בכתב יד, קוראים למודלי שפה גדולים מתוך תוכניות Python שלנו, ושומרים נתונים במסד נתונים עם SQL.",
       "items": [
         { "unit": "machine-learning", "only": ["Handwritten digit recognition"] },
-        "integrating-llms"
+        "integrating-llms",
+        "sql"
       ]
     }
   ],
@@ -586,6 +587,7 @@
       "blurb": "You probably heard the term SQL. It was a mystery to you. You felt stupid for not knowing what it is. You were. No more.",
       "blurb_he": "בטח שמעתם את המונח SQL. הוא היה תעלומה בשבילכם. הרגשתם טיפשים שאתם לא יודעים מה זה. הייתם. לא עוד.",
       "material": ["topics/sql_basics.md", "topics/sql_abstraction.md", "topics/sql_injection.md", "topics/wwntr_sql.md"],
+      "quizzes": ["quizzes/sql_quiz.md"],
       "bots": [
         {
           "label": "Study Bot",
