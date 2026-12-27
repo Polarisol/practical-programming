@@ -26,7 +26,7 @@
     { id: 'git', file: 'git log --graph', units: ['using-git'], title: 'Code maintenance and code sharing. Join the open-source community' },
     { id: 'gui', file: 'grades_viewer.py', units: ['matplotlib', 'pyside6'], title: 'Learn the correct way to present data' },
     { id: 'linalg', file: 'matmul.py', units: ['numpy', 'pandas'], title: 'Quick data handling, and linear algebra at the speed of the C language' },
-    { id: 'risk', file: 'deadline_risk.py', units: ['monte-carlo', 'statistics'], title: 'Solve problems and get answers to tough questions using numerical simulations and statistics' },
+    { id: 'risk', file: 'simulations.py', units: ['monte-carlo', 'statistics'], title: 'Solve problems and get answers to tough questions using numerical simulations and statistics' },
     { id: 'math', file: 'solve.py', units: ['sympy', 'matplotlib'], title: 'Apply analytical solutions to get exact answers fast' },
     { id: 'knn', file: 'knn.py', units: ['machine-learning'], title: 'Train a machine learning model on your data and use it to solve problems' },
     { id: 'llm', file: 'agent.py', units: ['integrating-llms'], title: 'Integrating LLM agents with tools to provide an extremely wide range of operations and integrated analysis' },
@@ -438,10 +438,19 @@
     },
   };
 
-  // Monte Carlo + statistics: many simulated projects fill a histogram of finish days.
+  // Monte Carlo + statistics: two bodies exchange heat (left), and many simulated projects fill a histogram of finish days (right).
   SIMS.risk = {
     D0: 14, D1: 38, DL: 26,
     step(s) {
+      // Left: two bodies joined by a conductor exchange heat until they are equally warm.
+      if (s.T1 == null || s.hold > 70) { s.hot = !s.hot; s.T1 = s.hot ? 1 : 0; s.T2 = 1 - s.T1; s.hold = 0; s.flow = []; }
+      const q = 0.012 * (s.T1 - s.T2);
+      s.T1 -= q; s.T2 += q;
+      if (Math.abs(s.T1 - s.T2) < 0.03) s.hold++;
+      if (Math.random() < Math.abs(s.T1 - s.T2) * 0.6) s.flow.push({ k: 0, dir: s.T1 > s.T2 ? 1 : -1 });
+      for (const f of s.flow) f.k += 0.03;
+      s.flow = s.flow.filter((f) => f.k < 1);
+      // Right: many simulated projects fill a histogram of finish days.
       const B = this.D1 - this.D0;
       if (!s.bins || s.n > 2400) { s.bins = new Array(B).fill(0); s.n = 0; s.ok = 0; }
       for (let r = 0; r < 4; r++) {
@@ -455,19 +464,37 @@
         s.n++; if (d <= this.DL) s.ok++;
       }
     },
-    still(s) { for (let i = 0; i < 400; i++) this.step(s); },
+    still(s) { for (let i = 0; i < 400; i++) this.step(s); s.hot = false; s.T1 = 0.78; s.T2 = 0.22; s.flow = [{ k: 0.3, dir: 1 }, { k: 0.7, dir: 1 }]; },
+    heat(v) { return `rgb(${Math.round(22 + 218 * v)}, ${Math.round(22 + 34 * v * v)}, ${Math.round(24 + 6 * v)})`; },
     draw(s, ctx, c) {
-      const B = this.D1 - this.D0, L = 12, Rr = LW - 10, T = 50, Bt = LH - 22, bw = (Rr - L) / B, top = Math.max(30, ...s.bins);
-      s.bins.forEach((v, i) => { const bh = (Bt - T) * v / top; ctx.fillStyle = this.D0 + i <= this.DL ? c.accent : c.hot; ctx.fillRect(L + i * bw + 1, Bt - bh, bw - 2, bh); });
+      // Heat exchange
+      const by = 78, bs = 40, ax = 8, bx = 90, cy = by + bs / 2;
+      const grad = ctx.createLinearGradient(ax + bs, 0, bx, 0);
+      grad.addColorStop(0, this.heat(s.T1)); grad.addColorStop(1, this.heat(s.T2));
+      ctx.fillStyle = grad; ctx.fillRect(ax + bs, cy - 5, bx - ax - bs, 10);
+      ctx.strokeStyle = c.muted; ctx.strokeRect(ax + bs, cy - 5.5, bx - ax - bs, 11);
+      for (const [x, v] of [[ax, s.T1], [bx, s.T2]]) {
+        ctx.fillStyle = this.heat(v); roundRect(ctx, x, by, bs, bs, 6); ctx.fill();
+        ctx.strokeStyle = c.muted; ctx.stroke();
+        ctx.fillStyle = c.text; font(ctx, c, 11, 700); ctx.textAlign = 'center'; ctx.fillText(`${Math.round(20 + 80 * v)}°C`, x + bs / 2, by + bs + 18); ctx.textAlign = 'left';
+      }
+      ctx.fillStyle = '#fde68a';
+      for (const f of s.flow) { const x = f.dir > 0 ? ax + bs + (bx - ax - bs) * f.k : bx - (bx - ax - bs) * f.k; dot(ctx, x, cy, 2); }
+      ctx.fillStyle = c.muted; font(ctx, c, 10); ctx.textAlign = 'center'; label(ctx, t('heat flow'), (ax + bx + bs) / 2, by - 12); ctx.textAlign = 'left';
+      ctx.strokeStyle = c.border; ctx.beginPath(); ctx.moveTo(140.5, 12); ctx.lineTo(140.5, LH - 12); ctx.stroke();
+      // Deadline risk
+      const B = this.D1 - this.D0, L = 150, Rr = LW - 8, T = 56, Bt = LH - 22, bw = (Rr - L) / B, top = Math.max(30, ...s.bins);
+      s.bins.forEach((v, i) => { const bh = (Bt - T) * v / top; ctx.fillStyle = this.D0 + i <= this.DL ? c.accent : c.hot; ctx.fillRect(L + i * bw + 0.5, Bt - bh, bw - 1, bh); });
       ctx.strokeStyle = c.muted; ctx.beginPath(); ctx.moveTo(L, Bt + 0.5); ctx.lineTo(Rr, Bt + 0.5); ctx.stroke();
       const xd = L + (this.DL - this.D0 + 1) * bw;
-      ctx.strokeStyle = c.text; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(xd, T - 8); ctx.lineTo(xd, Bt); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = c.muted; font(ctx, c, 10); label(ctx, t('deadline'), xd + 4, T - 2);
+      ctx.strokeStyle = c.text; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(xd, T - 8); ctx.lineTo(xd, Bt); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = c.muted; font(ctx, c, 9.5); label(ctx, t('deadline'), xd + 3, T - 2);
       ctx.textAlign = 'right'; label(ctx, t('finish day'), Rr, LH - 7); ctx.textAlign = 'left';
-      ctx.fillStyle = c.text; font(ctx, c, 11); label(ctx, t('{n} simulated projects', { n: s.n.toLocaleString('en-US') }), L, 16);
-      ctx.fillStyle = c.accent; font(ctx, c, 15, 700); label(ctx, t('on time: {p}%', { p: Math.round(100 * s.ok / s.n) }), L, 36);
+      ctx.fillStyle = c.text; font(ctx, c, 10); ctx.fillText(`n = ${s.n.toLocaleString('en-US')}`, L, 18);
+      ctx.fillStyle = c.accent; font(ctx, c, 12, 700); label(ctx, t('on time: {p}%', { p: Math.round(100 * s.ok / s.n) }), L, 36);
     },
   };
+
 
   // SymPy + plotting: solve an equation exactly, then draw it with the roots marked.
   SIMS.math = {

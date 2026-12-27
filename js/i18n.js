@@ -370,7 +370,7 @@
     'huge': 'ענקיים',
     'deadline': 'מועד הגשה',
     'finish day': 'יום סיום',
-    '{n} simulated projects': '{n} פרויקטים בסימולציה',
+    'heat flow': 'מעבר חום',
     'on time: {p}%': 'בזמן: {p}%',
     'you': 'אתם',
     'colour = speed': 'צבע = מהירות',
