@@ -76,7 +76,7 @@ In the marked place you create **all the variables of the game**: the player's p
 
 Load files **once**, here, and not in `draw`. Loading a file 60 times a second makes the game very slow.
 
-> **Note:** this method runs before `pygame.init()` (which is called in `run`). Loading images with `pygame.image.load` works here. Fonts (`pygame.font`) and `.convert()` on an image need PyGame to be started first, so they will give an error here.
+> **Note:** this method runs before `pygame.init()` (which is called in `run`). Loading images with `pygame.image.load` works here. Fonts (`pygame.font`) and `.convert()` on an image need PyGame to be started first, so they will give an error here. Sounds need `pygame.mixer.init()` before them (see **PyGame - Music and Sounds**).
 
 ## `handle_events`: What Did the Player Do?
 
