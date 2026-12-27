@@ -18,7 +18,7 @@
   const LW = 280;
   const LH = 190;
 
-  // In the order of the units on the site. units: ids from topics.json, shown as "A · B".
+  // In the order of the units on the site. units: ids from topics.json, shown as "A · B"; label: a name of its own instead.
   const TILES = [
     { id: 'basics', file: 'robots.py', units: ['python-basics', 'oop'], title: 'Understand the code to stay in control' },
     { id: 'ai', file: 'prompt.txt', units: ['using-ai'], title: 'Learn how to use AI correctly in your work, so you get exactly what you want' },
@@ -26,13 +26,13 @@
     { id: 'git', file: 'git log --graph', units: ['using-git'], title: 'Code maintenance and code sharing. Join the open-source community' },
     { id: 'gui', file: 'grades_viewer.py', units: ['matplotlib', 'pyside6'], title: 'Learn the correct way to present data' },
     { id: 'linalg', file: 'matmul.py', units: ['numpy', 'pandas'], title: 'Quick data handling, and linear algebra at the speed of the C language' },
-    { id: 'heat', file: 'heat.py', units: ['numpy', 'matplotlib'], title: 'Simulate physical processes such as heat dissipation using the finite difference method' },
     { id: 'risk', file: 'deadline_risk.py', units: ['monte-carlo', 'statistics'], title: 'Solve problems and get answers to tough questions using numerical simulations and statistics' },
     { id: 'math', file: 'solve.py', units: ['sympy', 'matplotlib'], title: 'Apply analytical solutions to get exact answers fast' },
     { id: 'knn', file: 'knn.py', units: ['machine-learning'], title: 'Train a machine learning model on your data and use it to solve problems' },
     { id: 'llm', file: 'agent.py', units: ['integrating-llms'], title: 'Integrating LLM agents with tools to provide an extremely wide range of operations and integrated analysis' },
     { id: 'sql', file: 'grades.sql', units: ['sql'], title: 'Create and connect to SQL databases' },
     { id: 'collide', file: 'particles.py', units: ['pygame', 'oop'], title: 'Simulate physical objects in motion' },
+    { id: 'heat', file: 'heat.py', label: 'Physical Processes', title: 'Simulate physical processes such as heat dissipation using finite element analysis' },
     { id: 'grid', file: 'find_path.py', units: ['graph-navigation'], title: 'Use algorithms to find the optimal path to your destination' },
     { id: 'dist', file: 'build.sh', units: ['distribution'], title: 'Package your app and share it, so anyone can run it without installing anything' },
   ];
@@ -713,7 +713,7 @@
         bar(tile.file),
         canvas,
         el('div', { class: 'ctile-body' },
-          el('p', { class: 'ctile-unit', text: tile.units.map(unitName).join(' · ') }),
+          el('p', { class: 'ctile-unit', text: tile.label ? t(tile.label) : tile.units.map(unitName).join(' · ') }),
           el('h3', { class: 'ctile-title', text: t(tile.title) })));
     });
     tiles.push(el('div', { class: 'ctile' },
