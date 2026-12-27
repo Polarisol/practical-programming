@@ -33,7 +33,7 @@
     { id: 'grid', file: 'find_path.py', units: ['graph-navigation'], title: 'Use algorithms to find the optimal path to your destination' },
   ];
   // The last tile lists the units that have no picture of their own.
-  const MORE = ['python_basics/', 'starting_a_project/', 'installation/', 'recursion/', 'pandas/', 'distribution/'];
+  const MORE = ['installation/', 'starting_a_project/', 'python_basics/', 'graphical_user_interfaces/', 'object_oriented_programming/', 'numpy/', 'recursion/', 'pandas/', 'distribution/'];
 
   function el(tag, attrs = {}, ...children) {
     const node = document.createElement(tag);
