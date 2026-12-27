@@ -594,7 +594,7 @@
       "icon": "🗄",
       "blurb": "You probably heard the term SQL. It was a mystery to you. You felt stupid for not knowing what it is. You were. No more.",
       "blurb_he": "בטח שמעתם את המונח SQL. הוא היה תעלומה בשבילכם. הרגשתם טיפשים שאתם לא יודעים מה זה. הייתם. לא עוד.",
-      "material": ["topics/sql_basics.md", "topics/sql_abstraction.md", "topics/sql_injection.md", "topics/wwntr_sql.md"],
+      "material": ["topics/sql_basics.md", "topics/sql_connected_tables.md", "topics/sql_abstraction.md", "topics/sql_injection.md", "topics/wwntr_sql.md"],
       "quizzes": ["quizzes/sql_quiz.md"],
       "bots": [
         {

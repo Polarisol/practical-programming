@@ -226,6 +226,88 @@ GROUP BY s.id;
   > Rows with no match are not an error. They are simply left out.
 > `JOIN` (`INNER JOIN`) keeps only rows that match in both tables. `LEFT JOIN` keeps every row of the first table, and fills the missing columns with `NULL`.
 
+## A streaming service keeps the details of each subscription plan in every customer's row. Which problems does this cause?
+- [x] The same plan details are written again and again, once for every customer
+  > Right. With a million Standard customers, the Standard details are stored a million times.
+- [x] To change a plan's price, every row of that plan must be changed, and missing one leaves two different prices
+  > Right. When the details live in one row of a `subscriptions` table, a change is made in exactly one place.
+- [x] When the last customer of a plan is deleted, the plan itself disappears
+  > Right. The plan only existed inside its customers' rows.
+- [ ] SQL can't store text and numbers in the same table
+  > A table can have text and number columns side by side. The problems come from repeating the data.
+> Each kind of thing gets **its own table**, and the tables are connected with ids. Then every detail is written **once**.
+
+## What is a **foreign key**?
+- [ ] A key that comes from a different database file
+  > A foreign key points to another **table**, usually in the same database.
+- [x] A column that holds the primary key of a row in another table
+  > Correct! `customers.subscription_id` holds an `id` from `subscriptions`, and that is the link between the two tables.
+- [ ] A column whose value is unique for every row
+  > That's a **primary key**. Many customers can share the same `subscription_id`, so a foreign key is not unique.
+- [ ] A password needed to open the database
+  > Keys in SQL have nothing to do with passwords. They identify rows and connect tables.
+> A **primary key** identifies each row in its own table. A **foreign key** stores that primary key in another table, to say "this row is connected to that row".
+
+## Each customer has one subscription, and one subscription can have many customers. Where does the foreign key go?
+- [ ] A `customer_id` column in `subscriptions`
+  > A subscription has many customers, and one column can hold only one `customer_id`.
+- [ ] A text column in `subscriptions` with a list of customer ids, like `'1,3,5'`
+  > SQL can't `JOIN` on a list inside a text, and the database can't check it.
+- [x] A `subscription_id` column in `customers`
+  > Correct! This is **one to many**, and the foreign key goes on the **many** side. Each customer has room for exactly one `subscription_id`.
+- [ ] A new table with `customer_id` and `subscription_id`
+  > A junction table is needed for many to many. Here each customer has only one subscription, so a foreign key in `customers` is enough.
+> In a **one to many** relationship, the foreign key goes in the table on the **many** side.
+
+## A student takes many courses, and a course has many students. How do we connect `students` and `courses`?
+- [ ] Add a `course_id` column to `students`
+  > Then each student could take only one course.
+- [ ] Add columns `course1_id`, `course2_id` and `course3_id` to `students`
+  > How many columns are enough? And to find all the students of one course, we would have to search all of them.
+- [x] Create a junction table, like `enrollments`, with a `student_id` and a `course_id`
+  > Correct! Each row of `enrollments` connects one student to one course.
+- [ ] Add a `student_id` column to `courses`
+  > Then each course could have only one student.
+> This is **many to many**. Neither table can hold the foreign key, so we add a **junction table** with a foreign key to each side.
+
+## Which of these are **many to many** relationships?
+- [x] Movies and actors
+  > Yes. A movie has many actors, and an actor plays in many movies.
+- [ ] A mother and her children
+  > A mother can have many children, but each child has one (biological) mother. That's one to many.
+- [x] Students and courses
+  > Yes. A student takes many courses, and a course has many students.
+- [ ] Customers and subscriptions, where each customer has one subscription
+  > One subscription has many customers, but each customer has only one subscription. That's one to many.
+> Ask two questions: "One A has how many B?" and "One B has how many A?". If **both** answers are "many", it's many to many and it needs a junction table.
+
+## In the `movie_actors` junction table, how many rows does a movie with 3 actors have?
+- [ ] 1
+  > One row has room for only one `actor_id`. Each row is one connection between a movie and an actor.
+- [x] 3
+  > Correct! One row for each actor in the movie, all with the same `movie_id`.
+- [ ] 4
+  > There is no extra row for the movie itself. The movie's own details live in the `movies` table.
+- [ ] It depends on how many movies each actor played in
+  > Those other movies have their own rows, with a different `movie_id`. This movie has one row per actor.
+> Each row of a junction table is **one connection**. The junction table turns many to many into two one to many relationships: one movie has many `movie_actors` rows, and one actor has many `movie_actors` rows.
+
+## What happens when this code runs, if there is no subscription with id 7?
+```python
+con.execute('PRAGMA foreign_keys = ON')
+con.execute('INSERT INTO customers (first_name, last_name, age, subscription_id) VALUES (?, ?, ?, ?)',
+            ('Dan', 'Avraham', 30, 7))
+```
+- [ ] SQLite creates subscription 7 automatically
+  > The database never invents rows. It only checks the ones we insert.
+- [ ] The customer is added with `subscription_id` set to `NULL`
+  > The database doesn't change our values. It either accepts the row or refuses it.
+- [ ] The customer is added, pointing to a subscription that doesn't exist
+  > That's what happens when the checks are **off**, which is the default in SQLite. Here they are turned on.
+- [x] An `IntegrityError`: the foreign key check fails and the customer is not added
+  > Correct! With `PRAGMA foreign_keys = ON`, SQLite refuses a foreign key that points to a row that doesn't exist.
+> In SQLite the foreign key checks are **off by default**. Turn them on with `PRAGMA foreign_keys = ON` right after `connect`, and the database protects the connections between the tables.
+
 ## Our project uses a `Database` class. Which of these follow the rule of SQL abstraction?
 - [x] The main window calls `db.get_students_in_city('Haifa')` to fill a list
   > Good. The window asks for what it needs by a clear name, and doesn't know any SQL.
