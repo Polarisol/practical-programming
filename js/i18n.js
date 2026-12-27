@@ -373,6 +373,14 @@
     'on time: {p}%': 'בזמן: {p}%',
     'you': 'אתם',
     'colour = speed': 'צבע = מהירות',
+    'Create desktop apps and human machine interfaces': 'צרו אפליקציות שולחן עבודה וממשקי אדם-מכונה',
+    'Understand the code to stay in control': 'הבינו את הקוד כדי להישאר בשליטה',
+    'Quick data handling, and linear algebra at the speed of the C language': 'טיפול מהיר בנתונים, ואלגברה לינארית במהירות של שפת C',
+    'step {n} of {m}': 'צעד {n} מתוך {m}',
+    'Python for-loops': 'לולאות for של Python',
+    'NumPy: A @ B': 'NumPy: A @ B',
+    '500 × 500 matrix product': 'כפל מטריצות 500 × 500',
+    '~7,000× faster': 'מהיר פי 7,000 בערך',
   };
 
   // Interface text in the current language. {name} in the text is filled from `vars`.

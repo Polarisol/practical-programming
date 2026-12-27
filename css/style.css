@@ -667,12 +667,16 @@ a { color: var(--accent); }
 .course-tiles-head .prompt { margin-bottom: 4px; }
 .course-tiles-head h2 { margin: 0; font-size: clamp(1.3rem, 3vw, 1.7rem); }
 .course-tiles-note { margin: 0; color: var(--muted); font-size: 0.85rem; }
+/* 4 tiles per row when there is room; a short last row is centred. */
+.course-tiles { container-type: inline-size; }
 .ctiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 16px;
 }
 .ctile {
+  flex: 0 0 calc((100% - 48px) / 4);
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -718,6 +722,9 @@ a { color: var(--accent); }
   color: var(--accent);
 }
 .ctile-title { margin: 0; font-size: 0.95rem; line-height: 1.4; font-weight: 600; }
+@container (max-width: 940px) { .ctile { flex-basis: calc((100% - 32px) / 3); } }
+@container (max-width: 700px) { .ctile { flex-basis: calc((100% - 16px) / 2); } }
+@container (max-width: 460px) { .ctile { flex-basis: 100%; } }
 
 /* ---------- Topic page ---------- */
 /* Topic list: a sidebar on wide screens; on phones, a sticky bar that opens the list */

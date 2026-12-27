@@ -21,8 +21,11 @@
   // In the order of the units on the site. units: ids from topics.json, shown as "A · B".
   const TILES = [
     { id: 'ai', file: 'prompt.txt', units: ['using-ai'], title: 'Learn how to use AI correctly in your work, while staying in control' },
-    { id: 'gui', file: 'grades_viewer.py', units: ['pyside6', 'matplotlib'], title: 'Learn the correct way to present data' },
+    { id: 'basics', file: 'dog.py', units: ['python-basics', 'oop'], title: 'Understand the code to stay in control' },
+    { id: 'hmi', file: 'control_panel.py', units: ['pyside6'], title: 'Create desktop apps and human machine interfaces' },
     { id: 'git', file: 'git log --graph', units: ['using-git'], title: 'Code maintenance and code sharing. Join the open-source community' },
+    { id: 'gui', file: 'grades_viewer.py', units: ['matplotlib', 'pyside6'], title: 'Learn the correct way to present data' },
+    { id: 'linalg', file: 'matmul.py', units: ['numpy', 'pandas'], title: 'Quick data handling, and linear algebra at the speed of the C language' },
     { id: 'heat', file: 'heat.py', units: ['numpy', 'matplotlib'], title: 'Simulate physical processes such as heat dissipation using the finite difference method' },
     { id: 'risk', file: 'deadline_risk.py', units: ['monte-carlo', 'statistics'], title: 'Solve problems and get answers to tough questions using numerical simulations and statistics' },
     { id: 'math', file: 'solve.py', units: ['sympy', 'matplotlib'], title: 'Apply analytical solutions to get exact answers fast' },
@@ -32,6 +35,7 @@
     { id: 'collide', file: 'particles.py', units: ['pygame', 'oop'], title: 'Simulate physical objects in motion' },
     { id: 'grid', file: 'find_path.py', units: ['graph-navigation'], title: 'Use algorithms to find the optimal path to your destination' },
   ];
+
   // The last tile lists the units that have no picture of their own.
   const MORE = ['installation/', 'starting_a_project/', 'python_basics/', 'graphical_user_interfaces/', 'object_oriented_programming/', 'numpy/', 'recursion/', 'pandas/', 'distribution/'];
 
@@ -123,6 +127,151 @@
         ctx.fillStyle = c[col]; ctx.fillRect(lx, LH - 17, 8, 8); label(ctx, text, lx + 12, LH - 9);
         lx += ctx.measureText(text).width + 24;
       }
+    },
+  };
+
+  // Programming basics + OOP: a debugger steps through a small class and shows the object being built.
+  SIMS.basics = {
+    code: [
+      ['class ', 'kw', 'Dog', 'cls', ':', 'text'],
+      ['  def ', 'kw', '__init__', 'fn', '(self, name):', 'text'],
+      ['    self.name = name', 'text'],
+      ['    self.tricks = []', 'text'],
+      ['  def ', 'kw', 'learn', 'fn', '(self, t):', 'text'],
+      ['    self.tricks.append(t)', 'text'],
+      ['rex = ', 'text', 'Dog', 'cls', '(', 'text', '"Rex"', 'str', ')', 'text'],
+      ['rex.learn(', 'text', '"sit"', 'str', ')', 'text'],
+      ['rex.learn(', 'text', '"roll"', 'str', ')', 'text'],
+    ],
+    order: [6, 1, 2, 3, 6, 7, 4, 5, 8, 4, 5],
+    step(s) { s.t = ((s.t || 0) + 1) % (this.order.length * 40 + 120); },
+    still(s) { s.t = this.order.length * 40 + 20; },
+    draw(s, ctx, c) {
+      const n = Math.min(this.order.length - 1, Math.floor(s.t / 40)), done = s.t >= this.order.length * 40;
+      const line = this.order[n];
+      const colours = { kw: c.pink, cls: c.blue, fn: c.accent, str: c.hot, text: c.text };
+      const top = 26, lh = 17;
+      font(ctx, c, 10); ctx.fillStyle = c.muted; label(ctx, t('step {n} of {m}', { n: n + 1, m: this.order.length }), 10, 14);
+      if (!done) { ctx.fillStyle = c.faint; ctx.fillRect(0, top + line * lh - 12, 178, lh); ctx.fillStyle = c.accent; ctx.fillText('▶', 3, top + line * lh); }
+      this.code.forEach((parts, i) => {
+        let x = 14;
+        for (let k = 0; k < parts.length; k += 2) { font(ctx, c, 9.5, parts[k + 1] === 'text' ? 400 : 600); ctx.fillStyle = colours[parts[k + 1]]; ctx.fillText(parts[k], x, top + i * lh); x += ctx.measureText(parts[k]).width; }
+      });
+      // The object, as the debugger would show it.
+      const executed = this.order.slice(0, done ? this.order.length : n);
+      const ran = (lineNo, nth = 1) => executed.filter((x) => x === lineNo).length >= nth;
+      if (n >= 1) {
+        const bx = 184, by = 30, bw = 88;
+        const named = n >= 4 || done;
+        ctx.strokeStyle = c.accent; ctx.fillStyle = c.surface; roundRect(ctx, bx, by, bw, 112, 6); ctx.fill(); ctx.stroke();
+        font(ctx, c, 10, 700); ctx.fillStyle = c.accent; ctx.fillText(named ? 'rex: Dog' : 'self: Dog', bx + 6, by + 15);
+        font(ctx, c, 9.5); ctx.fillStyle = c.text;
+        if (ran(2)) ctx.fillText('name = "Rex"', bx + 6, by + 33);
+        if (ran(3)) {
+          ctx.fillText('tricks = [', bx + 6, by + 50);
+          const items = (ran(5, 1) ? 1 : 0) + (ran(5, 2) ? 1 : 0);
+          ctx.fillStyle = c.hot; ['"sit"', '"roll"'].slice(0, items).forEach((it, i) => ctx.fillText(`  ${it},`, bx + 6, by + 66 + i * 15));
+          ctx.fillStyle = c.text; ctx.fillText(']', bx + 6, by + 66 + items * 15);
+        }
+      }
+    },
+  };
+
+  // GUI: a control panel whose slider is moved; a button opens a second window with a live graph.
+  SIMS.hmi = {
+    step(s) {
+      s.t = ((s.t || 0) + 1) % 480;
+      s.p = 0.5 + 0.42 * Math.sin((s.f = (s.f || 0) + 1) * 0.018);
+      s.temp = s.temp == null ? 35 : s.temp + (20 + 32 * s.p - s.temp) * 0.03;
+      s.hist = s.hist || []; s.hist.push(s.temp); if (s.hist.length > 120) s.hist.shift();
+    },
+    still(s) { for (let i = 0; i < 300; i++) this.step(s); },
+    draw(s, ctx, c) {
+      const win = (x, y, w, h, title) => {
+        ctx.fillStyle = c.surface; ctx.strokeStyle = c.border; roundRect(ctx, x, y, w, h, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = c.faint; ctx.fillRect(x + 1, y + 1, w - 2, 18);
+        ctx.fillStyle = c.text; font(ctx, c, 10, 600); ctx.fillText(title, x + 8, y + 13);
+      };
+      const X = 8, Y = 8, W = 170, H = 172;
+      win(X, Y, W, H, 'Control Panel');
+      // Slider
+      const sx = X + 12, sw = W - 24, sy = Y + 46;
+      ctx.fillStyle = c.muted; font(ctx, c, 10); ctx.fillText('power', sx, sy - 10);
+      ctx.fillStyle = c.text; ctx.fillText(`${Math.round(s.p * 100)}%`, sx + 44, sy - 10);
+      ctx.strokeStyle = c.border; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + sw, sy); ctx.stroke();
+      const kx = sx + sw * s.p; ctx.strokeStyle = c.accent; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(kx, sy); ctx.stroke(); ctx.lineWidth = 1; ctx.lineCap = 'butt';
+      ctx.fillStyle = c.accent; dot(ctx, kx, sy, 7);
+      // Measurements
+      const rows = [['temp', `${s.temp.toFixed(1)} °C`], ['pressure', `${(1 + 0.012 * (s.temp - 20)).toFixed(2)} bar`], ['flow', `${(3.2 * s.p).toFixed(2)} L/s`]];
+      rows.forEach(([k, v], i) => { const y = sy + 26 + i * 17; ctx.fillStyle = c.muted; font(ctx, c, 10); ctx.fillText(k, sx, y); ctx.fillStyle = c.blue; font(ctx, c, 10.5, 700); ctx.fillText(v, sx + 58, y); });
+      // Button
+      const bx = sx, by = Y + H - 34, bw = sw, bh = 24;
+      const pressed = s.t >= 190 && s.t < 206;
+      ctx.fillStyle = pressed ? c.text : c.accent; roundRect(ctx, bx, by + (pressed ? 1 : 0), bw, bh, 6); ctx.fill();
+      ctx.fillStyle = c.bg; font(ctx, c, 10.5, 700); ctx.textAlign = 'center'; ctx.fillText('Show graph', bx + bw / 2, by + 16); ctx.textAlign = 'left';
+      // The graph window
+      if (s.t >= 200 && s.t < 450) {
+        const k = Math.min(1, (s.t - 200) / 14), close = s.t > 436 ? (450 - s.t) / 14 : 1, sc = Math.min(k, close);
+        const gw = 118 * sc, gh = 104 * sc, gx = LW - 6 - gw, gy = 78 + (104 - gh) / 2;
+        if (sc > 0.15) {
+          win(gx, gy, gw, gh, sc > 0.8 ? 'Temperature' : '');
+          if (sc > 0.95) {
+            const px = gx + 10, pw = gw - 20, py = gy + 26, ph = gh - 36;
+            ctx.strokeStyle = c.faint; ctx.strokeRect(px + 0.5, py + 0.5, pw, ph);
+            ctx.strokeStyle = c.hot; ctx.lineWidth = 2; ctx.beginPath();
+            s.hist.forEach((v, i) => { const x = px + pw * i / 119, y = py + ph - ph * (v - 15) / 40; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+            ctx.stroke(); ctx.lineWidth = 1;
+          }
+        }
+      }
+      // Mouse pointer: on the slider knob, then to the button and back.
+      let mx = kx, my = sy;
+      if (s.t >= 150 && s.t < 190) { const f = (s.t - 150) / 40; mx = kx + (bx + bw / 2 - kx) * f; my = sy + (by + 12 - sy) * f; }
+      else if (s.t >= 190 && s.t < 230) { const f = Math.max(0, (s.t - 206) / 24); mx = bx + bw / 2 + (kx - bx - bw / 2) * f; my = by + 12 + (sy - by - 12) * f; }
+      ctx.fillStyle = c.text; ctx.strokeStyle = c.bg; ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx, my + 14); ctx.lineTo(mx + 4, my + 10); ctx.lineTo(mx + 9, my + 12); ctx.closePath(); ctx.fill(); ctx.stroke();
+    },
+  };
+
+  // NumPy + Pandas: the same matrix product with Python loops, then with NumPy (compiled C).
+  SIMS.linalg = {
+    N: 6,
+    step(s) {
+      s.t = ((s.t || 0) + 1) % 420;
+      if (!s.A || s.t === 0) { const r = () => Array.from({ length: 36 }, () => Math.random()); s.A = r(); s.B = r(); }
+    },
+    still(s) { this.step(s); s.t = 330; },
+    draw(s, ctx, c) {
+      const N = this.N, cs = 9, M = cs * N, gap = 16, total = 3 * M + 2 * gap, x0 = (LW - total) / 2, y0 = 30;
+      const slow = s.t < 252, fast = s.t >= 270;
+      const filled = slow ? Math.floor(s.t / 7) : fast ? 36 : 0;
+      const cur = slow ? filled : -1, ci = Math.floor(cur / N), cj = cur % N;
+      const mat = (x, data, hl, fill) => {
+        for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+          const on = fill(i, j);
+          ctx.fillStyle = on ? c.blue : c.faint; ctx.globalAlpha = on ? 0.35 + 0.6 * data[i * N + j] : 1;
+          ctx.fillRect(x + j * cs + 0.5, y0 + i * cs + 0.5, cs - 1, cs - 1); ctx.globalAlpha = 1;
+          if (hl(i, j)) { ctx.strokeStyle = c.hot; ctx.strokeRect(x + j * cs + 0.5, y0 + i * cs + 0.5, cs - 1, cs - 1); }
+        }
+      };
+      mat(x0, s.A, (i) => slow && i === ci, () => true);
+      mat(x0 + M + gap, s.B, (i, j) => slow && j === cj, () => true);
+      const C = s.A.map((_, k) => { const i = Math.floor(k / N), j = k % N; let v = 0; for (let m = 0; m < N; m++) v += s.A[i * N + m] * s.B[m * N + j]; return v / N; });
+      mat(x0 + 2 * (M + gap), C, (i, j) => slow && i === ci && j === cj, (i, j) => i * N + j < filled);
+      ctx.fillStyle = c.text; font(ctx, c, 12, 700); ctx.textAlign = 'center';
+      ctx.fillText('@', x0 + M + gap / 2, y0 + M / 2 + 4); ctx.fillText('=', x0 + 2 * M + gap * 1.5, y0 + M / 2 + 4);
+      font(ctx, c, 9.5); ctx.fillStyle = c.muted; ctx.fillText('A', x0 + M / 2, y0 - 6); ctx.fillText('B', x0 + M * 1.5 + gap, y0 - 6); ctx.fillText('C', x0 + M * 2.5 + gap * 2, y0 - 6);
+      ctx.textAlign = 'left';
+      // The race: 500 x 500 matrix product.
+      const bars = [[t('Python for-loops'), '≈ 15 s', slow ? filled / 36 : 1, c.hot], [t('NumPy: A @ B'), '≈ 2 ms', fast ? 1 : 0, c.accent]];
+      bars.forEach(([name, time, f, col], i) => {
+        const y = 118 + i * 30;
+        ctx.fillStyle = c.text; font(ctx, c, 10, 600); label(ctx, name, 12, y);
+        ctx.fillStyle = c.muted; font(ctx, c, 10); ctx.textAlign = 'right'; ctx.fillText(f >= 1 ? time : '', LW - 12, y); ctx.textAlign = 'left';
+        ctx.fillStyle = c.faint; ctx.fillRect(12, y + 5, LW - 24, 8);
+        ctx.fillStyle = col; ctx.fillRect(12, y + 5, (LW - 24) * f, 8);
+      });
+      ctx.fillStyle = c.muted; font(ctx, c, 9.5); label(ctx, t('500 × 500 matrix product'), 12, LH - 8);
+      if (fast) { ctx.fillStyle = c.accent; font(ctx, c, 11, 700); ctx.textAlign = 'right'; label(ctx, t('~7,000× faster'), LW - 12, LH - 8); ctx.textAlign = 'left'; }
     },
   };
 
