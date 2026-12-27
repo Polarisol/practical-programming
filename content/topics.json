@@ -613,6 +613,14 @@
       "icon": "🎮",
       "blurb": "We can make things move and animate stuff. physics looks so cool when you see it in motion.",
       "blurb_he": "אפשר לגרום לדברים לזוז וליצור אנימציות. פיזיקה נראית כל כך מגניב כשרואים אותה בתנועה.",
+      "material": ["topics/pygame_intro.md", "topics/pygame_skeleton.md"],
+      "files": [
+        {
+          "label": "PyGame Skeleton Code",
+          "label_he": "קוד השלד של PyGame",
+          "file": "files/GameSkeletonClean.py"
+        }
+      ],
       "bots": [
         {
           "label": "Study Bot",
