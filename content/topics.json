@@ -165,13 +165,21 @@
       ]
     },
     {
-      "title": "Lesson 8 - ML, LLM integration and SQL",
-      "title_he": "שיעור 8 - למידת מכונה, שילוב מודלי שפה גדולים ו-SQL",
-      "blurb": "Watching a neural network recognize handwritten digits, calling large language models from our own Python programs, and storing data in a database with SQL.",
-      "blurb_he": "צופים ברשת נוירונים שמזהה ספרות בכתב יד, קוראים למודלי שפה גדולים מתוך תוכניות Python שלנו, ושומרים נתונים במסד נתונים עם SQL.",
+      "title": "Lesson 8 - ML and LLM integration",
+      "title_he": "שיעור 8 - למידת מכונה ושילוב מודלי שפה גדולים",
+      "blurb": "Watching a neural network recognize handwritten digits, then calling large language models from our own Python programs.",
+      "blurb_he": "צופים ברשת נוירונים שמזהה ספרות בכתב יד, ואחר כך קוראים למודלי שפה גדולים מתוך תוכניות Python שלנו.",
       "items": [
         { "unit": "machine-learning", "only": ["Handwritten digit recognition"] },
-        "integrating-llms",
+        "integrating-llms"
+      ]
+    },
+    {
+      "title": "Lesson 9 - SQL",
+      "title_he": "שיעור 9 - SQL",
+      "blurb": "Storing and querying data in a database with SQL.",
+      "blurb_he": "שומרים נתונים במסד נתונים ושולפים אותם עם SQL.",
+      "items": [
         "sql"
       ]
     }
