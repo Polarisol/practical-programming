@@ -182,6 +182,15 @@
       "items": [
         "sql"
       ]
+    },
+    {
+      "title": "Lessons 10 & 11 - Animated Simulations",
+      "title_he": "שיעורים 10 ו-11 - סימולציות מונפשות",
+      "blurb": "Making things move with PyGame: the game loop, drawing shapes and images, sounds, sprite animation and clickable grids, for games and for animated simulations.",
+      "blurb_he": "גורמים לדברים לזוז עם PyGame: לולאת המשחק, ציור צורות ותמונות, צלילים, אנימציית ספרייטים ורשתות שאפשר ללחוץ עליהן, למשחקים ולסימולציות מונפשות.",
+      "items": [
+        "pygame"
+      ]
     }
   ],
   "topics": [
