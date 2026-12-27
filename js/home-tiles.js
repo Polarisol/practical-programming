@@ -1,0 +1,604 @@
+/*
+ * "Some of the topics covered in this course": the grid of small live animations on the Main page.
+ *
+ * Each tile is a small code window with a canvas that runs a tiny simulation, drawn in the
+ * colours of the current theme. Tiles are listed in the order their units appear on the site.
+ * The unit names under each picture come from content/topics.json (so they follow the language).
+ *
+ * Every simulation draws in the same logical 280 x 190 space, scaled to the tile's width.
+ * Animations pause when a tile is off screen, when the tab is hidden, and stop when the
+ * Main page is left. With "reduce motion" turned on, each tile shows one still frame.
+ */
+(() => {
+  'use strict';
+
+  const I18N = window.I18N || { lang: 'en', t: (s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m)) : s), pick: (o, k) => o && o[k] };
+  const { t, pick } = I18N;
+  const isHe = I18N.lang === 'he';
+  const LW = 280;
+  const LH = 190;
+
+  // In the order of the units on the site. units: ids from topics.json, shown as "A · B".
+  const TILES = [
+    { id: 'ai', file: 'prompt.txt', units: ['using-ai'], title: 'Learn how to use AI correctly in your work, while staying in control' },
+    { id: 'gui', file: 'grades_viewer.py', units: ['pyside6', 'matplotlib'], title: 'Learn the correct way to present data' },
+    { id: 'git', file: 'git log --graph', units: ['using-git'], title: 'Code maintenance and code sharing. Join the open-source community' },
+    { id: 'heat', file: 'heat.py', units: ['numpy', 'matplotlib'], title: 'Simulate physical processes such as heat dissipation using the finite difference method' },
+    { id: 'risk', file: 'deadline_risk.py', units: ['monte-carlo', 'statistics'], title: 'Solve problems and get answers to tough questions using numerical simulations and statistics' },
+    { id: 'math', file: 'solve.py', units: ['sympy', 'matplotlib'], title: 'Apply analytical solutions to get exact answers fast' },
+    { id: 'knn', file: 'knn.py', units: ['machine-learning'], title: 'Train a machine learning model on your data and use it to solve problems' },
+    { id: 'llm', file: 'agent.py', units: ['integrating-llms'], title: 'Integrating LLM agents with tools to provide an extremely wide range of operations and integrated analysis' },
+    { id: 'sql', file: 'grades.sql', units: ['sql'], title: 'Create and connect to SQL databases' },
+    { id: 'collide', file: 'particles.py', units: ['pygame', 'oop'], title: 'Simulate physical objects in motion' },
+    { id: 'grid', file: 'find_path.py', units: ['graph-navigation'], title: 'Use algorithms to find the optimal path to your destination' },
+  ];
+  // The last tile lists the units that have no picture of their own.
+  const MORE = ['python_basics/', 'starting_a_project/', 'installation/', 'recursion/', 'pandas/', 'distribution/'];
+
+  function el(tag, attrs = {}, ...children) {
+    const node = document.createElement(tag);
+    for (const [key, value] of Object.entries(attrs)) {
+      if (value == null || value === false) continue;
+      if (key === 'class') node.className = value;
+      else if (key === 'text') node.textContent = value;
+      else node.setAttribute(key, value);
+    }
+    for (const child of children) if (child != null && child !== false) node.append(child);
+    return node;
+  }
+
+  const bar = (file) => el('div', { class: 'ctile-bar', 'aria-hidden': 'true' },
+    el('span', { class: 'ctile-dot' }), el('span', { class: 'ctile-dot' }), el('span', { class: 'ctile-dot' }),
+    el('bdi', { class: 'ctile-file', dir: 'ltr', text: file }));
+
+  // ---------- Colours from the theme ----------
+  function readColours(probe) {
+    const s = getComputedStyle(probe);
+    const resolve = (css) => { probe.style.color = css; return getComputedStyle(probe).color; };
+    const alpha = (css, a) => { const n = (css.match(/[\d.]+/g) || ['0', '0', '0']).slice(0, 3); return `rgba(${n.join(', ')}, ${a})`; };
+    const c = {
+      bg: resolve('var(--bg)'),
+      surface: resolve('var(--surface-2)'),
+      text: resolve('var(--text)'),
+      muted: resolve('var(--muted)'),
+      border: resolve('var(--border)'),
+      accent: resolve('var(--accent)'),
+      blue: resolve('rgb(var(--type-text))'),
+      hot: resolve('rgb(var(--type-quiz))'),
+      pink: resolve('rgb(var(--type-sim))'),
+      font: s.getPropertyValue('--font-mono').trim() || 'monospace',
+    };
+    c.faint = alpha(c.text, 0.1);
+    probe.style.color = '';
+    return c;
+  }
+
+  // ---------- Drawing helpers ----------
+  const font = (ctx, c, size, weight = 400) => { ctx.font = `${weight} ${size}px ${c.font}`; };
+  // Words (not code) follow the site's language; textAlign stays as set, so x is still the left (or right) edge.
+  function label(ctx, text, x, y) {
+    ctx.direction = isHe ? 'rtl' : 'ltr';
+    ctx.fillText(text, x, y);
+    ctx.direction = 'ltr';
+  }
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
+    else ctx.rect(x, y, w, h);
+  }
+  const dot = (ctx, x, y, r) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); };
+
+  // ---------- The simulations: step(state) moves one frame, draw(state, ctx, colours) paints it ----------
+  const SIMS = {};
+
+  // Using AI: a good prompt is typed out, its important parts in colour.
+  SIMS.ai = {
+    lines: [
+      [['Create a ', 'text'], ['PySide6', 'blue'], [' app in ', 'text'], ['app.py', 'pink'], ['.', 'text']],
+      [['The main window is ', 'text'], ['written as a class', 'accent'], ['.', 'text']],
+      [['Add a button named ', 'text'], ['file_load_button', 'pink']],
+      [['connected to ', 'text'], ['file_load_method', 'pink'], ['.', 'text']],
+      [['Add a ', 'text'], ['matplotlib', 'blue'], [' graph, ', 'text'], ['300 x 300', 'accent'], ['.', 'text']],
+      [['Nothing else. I will extend it myself.', 'hot']],
+    ],
+    step(s) { s.t = ((s.t || 0) + 1) % 540; },
+    still(s) { s.t = 380; },
+    draw(s, ctx, c) {
+      let left = Math.floor(s.t / 1.3);
+      font(ctx, c, 10.5); ctx.fillStyle = c.muted; ctx.fillText('prompt ›', 12, 18);
+      this.lines.forEach((segs, i) => {
+        let x = 12; const y = 40 + i * 21;
+        for (const [txt, col] of segs) {
+          if (left <= 0) break;
+          const part = txt.slice(0, left); left -= txt.length;
+          font(ctx, c, 10.5, col === 'text' ? 400 : 700); ctx.fillStyle = c[col];
+          ctx.fillText(part, x, y); x += ctx.measureText(part).width;
+          if (left <= 0 && s.t % 30 < 15) ctx.fillRect(x + 1, y - 9, 6, 12);
+        }
+      });
+      const legend = [['tools', 'blue'], ['structure', 'accent'], ['names', 'pink'], ['scope', 'hot']];
+      let lx = 12; font(ctx, c, 10, 600);
+      for (const [word, col] of legend) {
+        const text = t(word);
+        ctx.fillStyle = c[col]; ctx.fillRect(lx, LH - 17, 8, 8); label(ctx, text, lx + 12, LH - 9);
+        lx += ctx.measureText(text).width + 24;
+      }
+    },
+  };
+
+  // PySide6 + plotting: an app whose chart switches between a cut-off axis and an honest one.
+  SIMS.gui = {
+    step(s) { s.t = (s.t || 0) + 1; },
+    still(s) { s.t = 170 + 60; },
+    draw(s, ctx, c) {
+      const fx = 10, fy = 10, fw = LW - 20, fh = LH - 20;
+      ctx.fillStyle = c.surface; ctx.strokeStyle = c.border; roundRect(ctx, fx, fy, fw, fh, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = c.faint; ctx.fillRect(fx + 1, fy + 1, fw - 2, 22);
+      ctx.fillStyle = c.text; font(ctx, c, 11, 600); ctx.fillText('Grades Viewer', fx + 10, fy + 15);
+      const honest = Math.floor(s.t / 170) % 2 === 1;
+      const k = Math.min(1, (s.t % 170) / 40), e = k * k * (3 - 2 * k);
+      const lo = honest ? 85 * (1 - e) : 85 * e;
+      const sx = fx + 12, sy = fy + 46;
+      ctx.strokeStyle = c.text; ctx.lineWidth = 1.5; ctx.strokeRect(sx + 0.5, sy - 10.5, 12, 12);
+      if (honest) { ctx.strokeStyle = c.accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx + 3, sy - 4); ctx.lineTo(sx + 6, sy - 1); ctx.lineTo(sx + 11, sy - 8); ctx.stroke(); }
+      ctx.lineWidth = 1; ctx.fillStyle = c.text; font(ctx, c, 11); ctx.fillText('y = 0', sx + 20, sy);
+      ctx.fillStyle = honest ? c.accent : c.hot; font(ctx, c, 12, 700); label(ctx, honest ? t('✓ honest') : t('✗ misleading'), sx, sy + 30);
+      ctx.fillStyle = c.muted; font(ctx, c, 10);
+      label(ctx, t('gaps look'), sx, sy + 50); label(ctx, honest ? t('small') : t('huge'), sx, sy + 64);
+      const gx = fx + 112, gw = fx + fw - 10 - gx, gy = fy + 32, gh = fh - 50;
+      const vals = [88, 91, 93, 95], names = ['A', 'B', 'C', 'D'], hi = 100;
+      ctx.strokeStyle = c.muted; ctx.beginPath(); ctx.moveTo(gx + 22.5, gy); ctx.lineTo(gx + 22.5, gy + gh); ctx.lineTo(gx + gw, gy + gh + 0.5); ctx.stroke();
+      ctx.fillStyle = c.muted; font(ctx, c, 10); ctx.fillText(String(hi), gx, gy + 8); ctx.fillText(String(Math.round(lo)), gx, gy + gh);
+      const bw = (gw - 30) / vals.length;
+      vals.forEach((v, i) => {
+        const bh = gh * (v - lo) / (hi - lo);
+        ctx.fillStyle = c.blue; ctx.fillRect(gx + 28 + i * bw + 3, gy + gh - bh, bw - 8, bh);
+        ctx.fillStyle = c.muted; ctx.fillText(names[i], gx + 28 + i * bw + bw / 2 - 4, gy + gh + 12);
+      });
+    },
+  };
+
+  // Git and GitHub: a branch splits off main, merges back, and the work is pushed.
+  SIMS.git = {
+    step(s) { s.t = ((s.t || 0) + 1) % 560; },
+    still(s) { s.t = 420; },
+    draw(s, ctx, c) {
+      const n = Math.floor(s.t / 45);
+      const yM = LH * 0.45, yF = LH * 0.74, dx = (LW - 56) / 8;
+      const ev = [['m', 0], ['m', 1], ['f', 2], ['m', 3], ['f', 4], ['f', 5], ['merge', 6], ['m', 7], ['push', 8]].slice(0, n + 1);
+      const X = (i) => 22 + i * dx;
+      ctx.lineWidth = 3;
+      const mainPts = ev.filter((e) => e[0] === 'm' || e[0] === 'merge').map((e) => e[1]);
+      ctx.strokeStyle = c.accent; ctx.beginPath(); ctx.moveTo(X(0), yM); ctx.lineTo(X(mainPts[mainPts.length - 1]), yM); ctx.stroke();
+      const fPts = ev.filter((e) => e[0] === 'f').map((e) => e[1]);
+      if (fPts.length) {
+        ctx.strokeStyle = c.pink; ctx.beginPath(); ctx.moveTo(X(1), yM); ctx.bezierCurveTo(X(1.6), yM, X(1.4), yF, X(2), yF); ctx.lineTo(X(fPts[fPts.length - 1]), yF);
+        if (ev.some((e) => e[0] === 'merge')) ctx.bezierCurveTo(X(5.6), yF, X(5.4), yM, X(6), yM);
+        ctx.stroke();
+      }
+      ctx.lineWidth = 2;
+      for (const [k, i] of ev) {
+        if (k === 'push') continue;
+        ctx.fillStyle = k === 'f' ? c.pink : c.accent; dot(ctx, X(i), k === 'f' ? yF : yM, k === 'merge' ? 7 : 6);
+        ctx.strokeStyle = c.bg; ctx.stroke();
+      }
+      ctx.lineWidth = 1;
+      font(ctx, c, 10, 600); ctx.fillStyle = c.accent; ctx.fillText('main', 10, yM - 14);
+      if (fPts.length) { ctx.fillStyle = c.pink; ctx.fillText('feature', X(2) - 6, yF + 20); }
+      if (ev.some((e) => e[0] === 'push')) {
+        const k = Math.min(1, (s.t - 8 * 45) / 30);
+        ctx.fillStyle = c.surface; ctx.strokeStyle = c.blue; roundRect(ctx, LW - 96, 10, 86, 26, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = c.blue; font(ctx, c, 11, 700); ctx.fillText('GitHub', LW - 76, 27);
+        ctx.strokeStyle = c.blue; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(X(7), yM - 8); ctx.lineTo(X(7) + (LW - 54 - X(7)) * k, yM - 8 - (yM - 44) * k); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = c.muted; font(ctx, c, 10); ctx.fillText('git push', X(4.2), 24);
+      }
+    },
+  };
+
+  // NumPy + plotting: heat spreading on a grid (finite differences), drawn as a colour map.
+  const HEAT_STOPS = [[11, 21, 48], [59, 42, 138], [179, 54, 122], [242, 116, 44], [253, 230, 138]];
+  function heatColour(v) {
+    const x = Math.max(0, Math.min(0.9999, v)) * (HEAT_STOPS.length - 1), i = Math.floor(x), f = x - i, a = HEAT_STOPS[i], b = HEAT_STOPS[i + 1];
+    return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+  }
+  SIMS.heat = {
+    C: 48, R: 32,
+    step(s) {
+      const { C, R } = this;
+      if (!s.T) { s.T = new Float32Array(C * R); s.N = new Float32Array(C * R); s.t = 0; }
+      s.t++;
+      const hot = (cx, cy, rad) => { for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) if ((x - cx) ** 2 + (y - cy) ** 2 <= rad * rad) s.T[y * C + x] = 1; };
+      if (s.t % 40 === 1) hot(5 + Math.random() * (C - 10), 4 + Math.random() * (R - 8), 2.5 + Math.random() * 2.5);
+      hot(C / 2 + (C / 3) * Math.cos(s.t * 0.02), R / 2 + (R / 3) * Math.sin(s.t * 0.031), 1.2);
+      for (let k = 0; k < 3; k++) {
+        for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) {
+          const i = y * C + x;
+          if (x === 0 || y === 0 || x === C - 1 || y === R - 1) { s.N[i] = 0; continue; }
+          s.N[i] = s.T[i] + 0.22 * (s.T[i - 1] + s.T[i + 1] + s.T[i - C] + s.T[i + C] - 4 * s.T[i]);
+        }
+        const tmp = s.T; s.T = s.N; s.N = tmp;
+      }
+    },
+    still(s) { for (let i = 0; i < 200; i++) this.step(s); },
+    draw(s, ctx) {
+      const { C, R } = this;
+      if (!s.off) { s.off = document.createElement('canvas'); s.off.width = C; s.off.height = R; s.img = s.off.getContext('2d').createImageData(C, R); }
+      const d = s.img.data;
+      for (let i = 0; i < C * R; i++) { const [r, g, b] = heatColour(Math.sqrt(s.T[i])); d[i * 4] = r; d[i * 4 + 1] = g; d[i * 4 + 2] = b; d[i * 4 + 3] = 255; }
+      s.off.getContext('2d').putImageData(s.img, 0, 0);
+      ctx.imageSmoothingEnabled = true; ctx.drawImage(s.off, 0, 0, LW, LH);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.5)'; ctx.fillRect(8, 8, 128, 22);
+      ctx.fillStyle = '#fde68a'; ctx.font = `600 11px ${this.font || 'monospace'}`; ctx.fillText('∂T/∂t = α ∇²T', 16, 23);
+    },
+  };
+
+  // Monte Carlo + statistics: many simulated projects fill a histogram of finish days.
+  SIMS.risk = {
+    D0: 14, D1: 38, DL: 26,
+    step(s) {
+      const B = this.D1 - this.D0;
+      if (!s.bins || s.n > 2400) { s.bins = new Array(B).fill(0); s.n = 0; s.ok = 0; }
+      for (let r = 0; r < 4; r++) {
+        let days = 0;
+        for (let k = 0; k < 5; k++) { // a triangular task length: at least 3 days, usually 4, at most 9
+          const u = Math.random(), a = 3, m = 4, b = 9, f = (m - a) / (b - a);
+          days += u < f ? a + Math.sqrt(u * (b - a) * (m - a)) : b - Math.sqrt((1 - u) * (b - a) * (b - m));
+        }
+        const d = Math.round(days);
+        if (d >= this.D0 && d < this.D1) s.bins[d - this.D0]++;
+        s.n++; if (d <= this.DL) s.ok++;
+      }
+    },
+    still(s) { for (let i = 0; i < 400; i++) this.step(s); },
+    draw(s, ctx, c) {
+      const B = this.D1 - this.D0, L = 12, Rr = LW - 10, T = 50, Bt = LH - 22, bw = (Rr - L) / B, top = Math.max(30, ...s.bins);
+      s.bins.forEach((v, i) => { const bh = (Bt - T) * v / top; ctx.fillStyle = this.D0 + i <= this.DL ? c.accent : c.hot; ctx.fillRect(L + i * bw + 1, Bt - bh, bw - 2, bh); });
+      ctx.strokeStyle = c.muted; ctx.beginPath(); ctx.moveTo(L, Bt + 0.5); ctx.lineTo(Rr, Bt + 0.5); ctx.stroke();
+      const xd = L + (this.DL - this.D0 + 1) * bw;
+      ctx.strokeStyle = c.text; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(xd, T - 8); ctx.lineTo(xd, Bt); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = c.muted; font(ctx, c, 10); label(ctx, t('deadline'), xd + 4, T - 2);
+      ctx.textAlign = 'right'; label(ctx, t('finish day'), Rr, LH - 7); ctx.textAlign = 'left';
+      ctx.fillStyle = c.text; font(ctx, c, 11); label(ctx, t('{n} simulated projects', { n: s.n.toLocaleString('en-US') }), L, 16);
+      ctx.fillStyle = c.accent; font(ctx, c, 15, 700); label(ctx, t('on time: {p}%', { p: Math.round(100 * s.ok / s.n) }), L, 36);
+    },
+  };
+
+  // SymPy + plotting: solve an equation exactly, then draw it with the roots marked.
+  SIMS.math = {
+    probs: [
+      { e: 'x**2 - x - 6', f: (x) => x * x - x - 6, r: [-2, 3] },
+      { e: 'x**3 - 4*x', f: (x) => x ** 3 - 4 * x, r: [-2, 0, 2] },
+      { e: 'x**2 - 4*x + 3', f: (x) => x * x - 4 * x + 3, r: [1, 3] },
+    ],
+    step(s) { s.t = (s.t || 0) + 1; if (s.t > 240) { s.t = 0; s.k = ((s.k || 0) + 1) % this.probs.length; } },
+    still(s) { s.t = 200; },
+    draw(s, ctx, c) {
+      const P = this.probs[s.k || 0];
+      const call = `solve(${P.e}, x)`;
+      font(ctx, c, 11); ctx.fillStyle = c.muted; ctx.fillText('>>>', 12, 20);
+      ctx.fillStyle = c.blue; font(ctx, c, 11, 600); ctx.fillText(call.slice(0, Math.floor(s.t / 1.5)), 40, 20);
+      const L = 12, Rr = LW - 12, T = 50, Bt = LH - 10, x0 = -4, x1 = 5, y0 = -9, y1 = 9;
+      const X = (x) => L + (x - x0) / (x1 - x0) * (Rr - L), Y = (y) => Bt - (y - y0) / (y1 - y0) * (Bt - T);
+      ctx.strokeStyle = c.faint; ctx.beginPath(); ctx.moveTo(L, Y(0) + 0.5); ctx.lineTo(Rr, Y(0) + 0.5); ctx.moveTo(X(0) + 0.5, T); ctx.lineTo(X(0) + 0.5, Bt); ctx.stroke();
+      const prog = Math.max(0, Math.min(1, (s.t - 50) / 70));
+      if (prog > 0) {
+        ctx.save(); ctx.beginPath(); ctx.rect(L, T, Rr - L, Bt - T); ctx.clip();
+        ctx.strokeStyle = c.hot; ctx.lineWidth = 2; ctx.beginPath();
+        for (let i = 0; i <= 160 * prog; i++) { const x = x0 + (x1 - x0) * i / 160; const y = Y(P.f(x)); if (i) ctx.lineTo(X(x), y); else ctx.moveTo(X(x), y); }
+        ctx.stroke(); ctx.restore(); ctx.lineWidth = 1;
+      }
+      if (s.t > 125) {
+        ctx.fillStyle = c.accent;
+        for (const r of P.r) dot(ctx, X(r), Y(0), 5);
+        font(ctx, c, 13, 700); ctx.fillText(`[${P.r.join(', ')}]`, 40, 40);
+      }
+    },
+  };
+
+  // Machine learning: k-nearest neighbours votes on a point that moves around.
+  SIMS.knn = {
+    step(s) {
+      if (!s.pts) {
+        const g = () => (Math.random() + Math.random() + Math.random() - 1.5) * 0.24;
+        const cl = (v) => Math.min(0.96, Math.max(0.04, v));
+        s.pts = [];
+        for (let i = 0; i < 26; i++) s.pts.push([cl(0.3 + g()), cl(0.4 + g()), 0]);
+        for (let i = 0; i < 26; i++) s.pts.push([cl(0.7 + g()), cl(0.6 + g()), 1]);
+        s.t = 0;
+      }
+      s.t += 0.012;
+    },
+    still(s) { this.step(s); s.t = 1.2; },
+    near(s, x, y) { return s.pts.map((q) => [(q[0] - x) ** 2 + (q[1] - y) ** 2, q]).sort((a, b) => a[0] - b[0]).slice(0, 5); },
+    draw(s, ctx, c) {
+      const X = (v) => 12 + v * (LW - 24), Y = (v) => 10 + v * (LH - 20);
+      const vote = (nn) => (nn.filter((n) => n[1][2] === 1).length >= 3 ? 1 : 0);
+      if (!s.shade) {
+        s.shade = [];
+        for (let gy = 0; gy < 16; gy++) for (let gx = 0; gx < 30; gx++) s.shade.push(vote(this.near(s, (gx + 0.5) / 30, (gy + 0.5) / 16)));
+      }
+      ctx.globalAlpha = 0.12;
+      for (let gy = 0; gy < 16; gy++) for (let gx = 0; gx < 30; gx++) { ctx.fillStyle = s.shade[gy * 30 + gx] ? c.hot : c.blue; ctx.fillRect(X(gx / 30), Y(gy / 16), (LW - 24) / 30 + 0.5, (LH - 20) / 16 + 0.5); }
+      ctx.globalAlpha = 1;
+      const px = 0.5 + 0.38 * Math.sin(s.t * 1.3), py = 0.5 + 0.38 * Math.sin(s.t * 2.1 + 1);
+      const nn = this.near(s, px, py), cls = vote(nn);
+      ctx.strokeStyle = c.text; ctx.globalAlpha = 0.5;
+      for (const [, q] of nn) { ctx.beginPath(); ctx.moveTo(X(px), Y(py)); ctx.lineTo(X(q[0]), Y(q[1])); ctx.stroke(); }
+      ctx.globalAlpha = 1;
+      for (const q of s.pts) { ctx.fillStyle = q[2] ? c.hot : c.blue; if (q[2]) ctx.fillRect(X(q[0]) - 3.5, Y(q[1]) - 3.5, 7, 7); else dot(ctx, X(q[0]), Y(q[1]), 4); }
+      ctx.fillStyle = cls ? c.hot : c.blue; ctx.strokeStyle = c.text; ctx.lineWidth = 2; dot(ctx, X(px), Y(py), 8); ctx.stroke(); ctx.lineWidth = 1;
+      ctx.fillStyle = c.text; font(ctx, c, 11, 600); ctx.fillText('k = 5', LW - 50, 22);
+    },
+  };
+
+  // Integrating LLMs: a message goes to the model, which calls tools and then answers.
+  SIMS.llm = {
+    tools: ['read_file()', 'run_sql()', 'plot()', 'web_search()'],
+    step(s) {
+      s.t = (s.t || 0) + 1;
+      if (!s.plan || s.t > s.end) {
+        const pick2 = [0, 1, 2, 3].sort(() => Math.random() - 0.5).slice(0, 2);
+        s.plan = [['u', 'm'], ['m', `t${pick2[0]}`], [`t${pick2[0]}`, 'm'], ['m', `t${pick2[1]}`], [`t${pick2[1]}`, 'm'], ['m', 'u']];
+        s.t = 0; s.end = s.plan.length * 34 + 60;
+      }
+    },
+    still(s) { this.step(s); s.t = 34 * 3 + 10; },
+    draw(s, ctx, c) {
+      const pos = { u: [30, LH / 2], m: [LW * 0.4, LH / 2] };
+      this.tools.forEach((_, i) => { pos[`t${i}`] = [LW - 60, 26 + i * ((LH - 52) / 3)]; });
+      const step = Math.floor(s.t / 34), k = (s.t % 34) / 34;
+      const active = step < s.plan.length ? s.plan[step] : null;
+      ctx.strokeStyle = c.border;
+      for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(...pos.m); ctx.lineTo(...pos[`t${i}`]); ctx.stroke(); }
+      ctx.beginPath(); ctx.moveTo(...pos.u); ctx.lineTo(...pos.m); ctx.stroke();
+      this.tools.forEach((name, i) => {
+        const [x, y] = pos[`t${i}`];
+        const on = active && (active[0] === `t${i}` || active[1] === `t${i}`);
+        ctx.fillStyle = on ? c.accent : c.surface; ctx.strokeStyle = on ? c.accent : c.border; roundRect(ctx, x - 50, y - 12, 100, 24, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = on ? c.bg : c.text; font(ctx, c, 10, 600); ctx.textAlign = 'center'; ctx.fillText(name, x, y + 4); ctx.textAlign = 'left';
+      });
+      ctx.fillStyle = c.blue; dot(ctx, ...pos.m, 24);
+      ctx.fillStyle = c.bg; font(ctx, c, 12, 700); ctx.textAlign = 'center'; ctx.fillText('LLM', pos.m[0], pos.m[1] + 4);
+      ctx.fillStyle = c.surface; ctx.strokeStyle = c.border; dot(ctx, ...pos.u, 17); ctx.stroke();
+      ctx.fillStyle = c.text; font(ctx, c, 10, 600); label(ctx, t('you'), pos.u[0], pos.u[1] + 4); ctx.textAlign = 'left';
+      if (active) { const a = pos[active[0]], b = pos[active[1]]; ctx.fillStyle = c.hot; dot(ctx, a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, 5); }
+    },
+  };
+
+  // SQL: a query is typed, then each row is checked and the matching ones go to the result.
+  SIMS.sql = {
+    names: ['Noa', 'Omer', 'Maya', 'Itai', 'Yael', 'Daniel', 'Shira', 'Ariel'],
+    step(s) {
+      if (!s.rows || s.t > 330) {
+        s.rows = this.names.slice().sort(() => Math.random() - 0.5).slice(0, 6).map((n) => ({ n, g: 70 + Math.floor(Math.random() * 30) }));
+        if (!s.rows.some((r) => r.g > 90)) s.rows[2].g = 95;
+        s.t = 0;
+      }
+      s.t++;
+    },
+    still(s) { this.step(s); s.t = 300; },
+    draw(s, ctx, c) {
+      const Q1 = 'SELECT name, grade FROM students', Q2 = 'WHERE grade > 90;';
+      const typed = Math.min(Q1.length + Q2.length, Math.floor(s.t / 1.2));
+      font(ctx, c, 11, 600); ctx.fillStyle = c.blue;
+      ctx.fillText(Q1.slice(0, typed), 10, 18); ctx.fillText(Q2.slice(0, Math.max(0, typed - Q1.length)), 10, 33);
+      const scan = s.t < 70 ? -1 : Math.floor((s.t - 70) / 22);
+      const ty = 50, rh = 19, cw = (LW - 30) / 2;
+      const table = (x, title, rows, hl) => {
+        ctx.fillStyle = c.muted; font(ctx, c, 10); ctx.fillText(title, x, ty);
+        ctx.fillStyle = c.faint; ctx.fillRect(x, ty + 5, cw, rh);
+        ctx.fillStyle = c.text; font(ctx, c, 11, 600); ctx.fillText('name', x + 6, ty + 18); ctx.fillText('grade', x + cw - 42, ty + 18);
+        rows.forEach((r, i) => {
+          const y = ty + 5 + rh * (i + 1);
+          const col = hl(i);
+          if (col) { ctx.fillStyle = col; ctx.globalAlpha = 0.25; ctx.fillRect(x, y, cw, rh); ctx.globalAlpha = 1; }
+          ctx.fillStyle = c.text; font(ctx, c, 11); ctx.fillText(r.n, x + 6, y + 13); ctx.fillText(String(r.g), x + cw - 42, y + 13);
+          ctx.strokeStyle = c.faint; ctx.beginPath(); ctx.moveTo(x, y + rh + 0.5); ctx.lineTo(x + cw, y + rh + 0.5); ctx.stroke();
+        });
+      };
+      table(10, 'students', s.rows, (i) => (i === scan ? c.blue : i < scan && s.rows[i].g > 90 ? c.accent : null));
+      const upTo = scan + (scan >= 0 && scan < 6 && s.rows[scan].g > 90 ? 1 : 0);
+      table(20 + cw, 'result', s.rows.filter((r, i) => i < upTo && r.g > 90), () => c.accent);
+    },
+  };
+
+  // Pygame + OOP: particles collide and trade energy, coloured by speed.
+  SIMS.collide = {
+    step(s) {
+      if (!s.b) {
+        s.b = [];
+        for (let i = 0; i < 16; i++) {
+          const r = 6 + Math.random() * 9; let x, y, tries = 0;
+          do { x = r + Math.random() * (LW - 2 * r); y = r + Math.random() * (LH - 2 * r); tries++; } while (tries < 50 && s.b.some((o) => (o.x - x) ** 2 + (o.y - y) ** 2 < (o.r + r + 2) ** 2));
+          const sp = i < 3 ? 8 : 3;
+          s.b.push({ x, y, vx: (Math.random() - 0.5) * sp, vy: (Math.random() - 0.5) * sp, r, m: r * r });
+        }
+        s.flash = [];
+      }
+      const bs = s.b;
+      for (const b of bs) {
+        b.x += b.vx; b.y += b.vy;
+        if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx); }
+        if (b.x > LW - b.r) { b.x = LW - b.r; b.vx = -Math.abs(b.vx); }
+        if (b.y < b.r) { b.y = b.r; b.vy = Math.abs(b.vy); }
+        if (b.y > LH - b.r) { b.y = LH - b.r; b.vy = -Math.abs(b.vy); }
+      }
+      for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) {
+        const a = bs[i], b = bs[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), mn = a.r + b.r;
+        if (d > 0 && d < mn) {
+          const nx = dx / d, ny = dy / d, ov = (mn - d) / 2;
+          a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
+          const rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+          if (rel > 0) { // elastic collision along the line between the centres
+            const imp = 2 * rel / (a.m + b.m);
+            a.vx -= imp * b.m * nx; a.vy -= imp * b.m * ny; b.vx += imp * a.m * nx; b.vy += imp * a.m * ny;
+            s.flash.push({ x: a.x + nx * a.r, y: a.y + ny * a.r, t: 10 });
+          }
+        }
+      }
+      for (const f of s.flash) f.t--;
+      s.flash = s.flash.filter((f) => f.t > 0);
+    },
+    still(s) { for (let i = 0; i < 120; i++) this.step(s); },
+    draw(s, ctx, c) {
+      ctx.strokeStyle = c.text;
+      for (const f of s.flash) { ctx.globalAlpha = (f.t / 10) * 0.6; ctx.beginPath(); ctx.arc(f.x, f.y, 14 - f.t, 0, Math.PI * 2); ctx.stroke(); }
+      ctx.globalAlpha = 1;
+      for (const b of s.b) { const sp = Math.min(1, Math.hypot(b.vx, b.vy) / 6); ctx.fillStyle = sp > 0.55 ? c.hot : sp > 0.25 ? c.accent : c.blue; dot(ctx, b.x, b.y, b.r); }
+      ctx.fillStyle = c.muted; font(ctx, c, 10); label(ctx, t('colour = speed'), 8, 14);
+    },
+  };
+
+  // Graph navigation: BFS spreads layer by layer, then the shortest path is drawn.
+  SIMS.grid = {
+    C: 22, R: 15,
+    step(s) {
+      const { C, R } = this;
+      if (!s.walls || s.t > 260) {
+        s.walls = new Set();
+        for (let i = 0; i < 80; i++) s.walls.add(`${2 + Math.floor(Math.random() * (C - 4))},${Math.floor(Math.random() * R)}`);
+        s.start = [1, Math.floor(R / 2)]; s.goal = [C - 2, Math.floor(Math.random() * R)];
+        s.walls.delete(s.goal.join(','));
+        s.dist = new Map([[s.start.join(','), 0]]); s.prev = new Map(); s.front = [s.start]; s.layer = 0; s.path = null; s.t = 0;
+      }
+      s.t++;
+      if (!s.path && s.t % 3 === 0 && s.front.length) {
+        const next = [];
+        for (const [x, y] of s.front) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nx = x + dx, ny = y + dy, key = `${nx},${ny}`;
+          if (nx < 0 || ny < 0 || nx >= C || ny >= R || s.walls.has(key) || s.dist.has(key)) continue;
+          s.dist.set(key, s.layer + 1); s.prev.set(key, `${x},${y}`); next.push([nx, ny]);
+        }
+        s.front = next; s.layer++;
+        const g = s.goal.join(',');
+        if (s.dist.has(g)) { s.path = []; for (let k = g; k; k = s.prev.get(k)) s.path.push(k); s.path.reverse(); s.pathAt = s.t; }
+        else if (!next.length) s.t = 1000; // no way through: start a new map
+      }
+    },
+    still(s) { for (let i = 0; i < 200; i++) { this.step(s); if (s.path && s.t - s.pathAt > 80) break; } },
+    draw(s, ctx, c) {
+      const { C, R } = this;
+      const cs = Math.min((LW - 16) / C, (LH - 16) / R), ox = (LW - cs * C) / 2, oy = (LH - cs * R) / 2;
+      for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) {
+        const key = `${x},${y}`, X = ox + x * cs, Y = oy + y * cs;
+        if (s.walls.has(key)) { ctx.fillStyle = c.muted; ctx.fillRect(X + 1, Y + 1, cs - 2, cs - 2); continue; }
+        if (s.dist.has(key)) { ctx.globalAlpha = 0.18 + 0.5 * (1 - s.dist.get(key) / Math.max(1, s.layer)); ctx.fillStyle = c.blue; ctx.fillRect(X + 1, Y + 1, cs - 2, cs - 2); ctx.globalAlpha = 1; }
+        ctx.strokeStyle = c.faint; ctx.strokeRect(X + 0.5, Y + 0.5, cs - 1, cs - 1);
+      }
+      if (s.path) {
+        const shown = s.path.slice(0, Math.floor((s.t - s.pathAt) / 2));
+        ctx.strokeStyle = c.accent; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.beginPath();
+        shown.forEach((k, i) => { const [x, y] = k.split(',').map(Number); const X = ox + (x + 0.5) * cs, Y = oy + (y + 0.5) * cs; if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); });
+        ctx.stroke(); ctx.lineWidth = 1;
+      }
+      ctx.fillStyle = c.accent; dot(ctx, ox + (s.start[0] + 0.5) * cs, oy + (s.start[1] + 0.5) * cs, cs * 0.38);
+      ctx.fillStyle = c.hot; dot(ctx, ox + (s.goal[0] + 0.5) * cs, oy + (s.goal[1] + 0.5) * cs, cs * 0.38);
+    },
+  };
+
+  // ---------- The section ----------
+  function create(topics) {
+    const unitName = (id) => { const topic = (topics || []).find((x) => x.id === id); return topic ? pick(topic, 'title') : id; };
+    const canvases = [];
+    const tiles = TILES.map((tile) => {
+      const canvas = el('canvas', { class: 'ctile-canvas', 'aria-hidden': 'true' });
+      canvases.push({ id: tile.id, canvas, state: {}, visible: true });
+      return el('div', { class: 'ctile' },
+        bar(tile.file),
+        canvas,
+        el('div', { class: 'ctile-body' },
+          el('p', { class: 'ctile-unit', text: tile.units.map(unitName).join(' · ') }),
+          el('h3', { class: 'ctile-title', text: t(tile.title) })));
+    });
+    tiles.push(el('div', { class: 'ctile' },
+      bar('ls ~/course'),
+      el('div', { class: 'ctile-ls', dir: 'ltr' }, ...MORE.map((name) => el('span', { text: name }))),
+      el('div', { class: 'ctile-body' },
+        el('p', { class: 'ctile-unit', text: t('And more') }),
+        el('h3', { class: 'ctile-title', text: t('Plus the foundations that everything else is built on') }))));
+
+    const grid = el('div', { class: 'ctiles' }, ...tiles);
+    const section = el('section', { class: 'course-tiles', 'aria-labelledby': 'course-tiles-title' },
+      el('div', { class: 'course-tiles-head' },
+        el('div', {},
+          el('p', { class: 'prompt', dir: 'ltr', text: '$ python ./course_topics.py' }),
+          el('h2', { id: 'course-tiles-title', text: t('Some of the topics covered in this course') })),
+        el('p', { class: 'course-tiles-note', text: t('Every example here is running live.') })),
+      grid);
+
+    // ---------- Running them ----------
+    const reduced = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+    let colours = null;
+    let raf = 0;
+
+    function paint(item) {
+      const { canvas } = item;
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.clientWidth;
+      if (!w) return;
+      const h = Math.round(w * LH / LW);
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+      const ctx = canvas.getContext('2d');
+      const k = (w / LW) * dpr;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.setTransform(k, 0, 0, k, 0, 0);
+      ctx.direction = 'ltr'; ctx.textAlign = 'left'; ctx.lineWidth = 1; ctx.globalAlpha = 1; ctx.setLineDash([]);
+      SIMS[item.id].font = colours.font;
+      SIMS[item.id].draw(item.state, ctx, colours);
+    }
+
+    function stillFrames() {
+      colours = readColours(section);
+      for (const item of canvases) {
+        if (!item.stilled) { item.state = {}; SIMS[item.id].step(item.state); SIMS[item.id].still(item.state); item.stilled = true; }
+        paint(item);
+      }
+    }
+
+    function frame() {
+      raf = 0;
+      if (!section.isConnected) { stop(); return; }
+      if (!colours) colours = readColours(section);
+      for (const item of canvases) {
+        if (!item.visible) continue;
+        SIMS[item.id].step(item.state);
+        paint(item);
+      }
+      raf = requestAnimationFrame(frame);
+    }
+
+    function start() { if (!raf && !reduced.matches && !document.hidden) raf = requestAnimationFrame(frame); }
+    function pause() { if (raf) cancelAnimationFrame(raf); raf = 0; }
+
+    const io = window.IntersectionObserver ? new IntersectionObserver((entries) => {
+      for (const e of entries) { const item = canvases.find((x) => x.canvas === e.target); if (item) item.visible = e.isIntersecting; }
+    }) : null;
+    if (io) canvases.forEach((item) => io.observe(item.canvas));
+
+    const onTheme = () => { colours = readColours(section); if (reduced.matches) stillFrames(); };
+    const themeWatch = new MutationObserver(onTheme);
+    themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    const onVisibility = () => (document.hidden ? pause() : start());
+    document.addEventListener('visibilitychange', onVisibility);
+    const onMotion = () => { if (reduced.matches) { pause(); stillFrames(); } else { canvases.forEach((x) => { x.stilled = false; }); start(); } };
+    if (reduced.addEventListener) reduced.addEventListener('change', onMotion);
+    const ro = window.ResizeObserver ? new ResizeObserver(() => { if (reduced.matches && section.isConnected) stillFrames(); }) : null;
+    if (ro) ro.observe(grid);
+
+    function stop() {
+      pause();
+      if (io) io.disconnect();
+      if (ro) ro.disconnect();
+      themeWatch.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
+      if (reduced.removeEventListener) reduced.removeEventListener('change', onMotion);
+    }
+
+    // Start once the section is on the page.
+    requestAnimationFrame(() => { if (!section.isConnected) return; if (reduced.matches) stillFrames(); else start(); });
+    return section;
+  }
+
+  window.HomeTiles = { create };
+})();

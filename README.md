@@ -101,6 +101,8 @@ Then add it to a topic in `topics.json`: `"quizzes": ["quizzes/my-quiz.md"]`. To
 
 The text on the Main page comes from `content/home.md`. Edit it like any other Markdown notes file (to use a different file, set `"home"` in the `site` block).
 
+Under the text, "Some of the topics covered in this course" shows a grid of small live animations. The tiles, their titles and their order are set in `TILES` at the top of `js/home-tiles.js`, and the Hebrew titles are in `js/i18n.js`.
+
 To change the site name (`title` + `author`, shown as "Practical Programming by Dr. Tal Alon"), subtitle or footer, edit the `site` block at the top of `topics.json`.
 
 > Tip: if the home page shows an error after an edit, the JSON probably has a missing comma or quote. Paste it into <https://jsonlint.com> to find the error.

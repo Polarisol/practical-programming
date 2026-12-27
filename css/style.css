@@ -654,6 +654,70 @@ a { color: var(--accent); }
 
 .home-intro { animation: rise 0.5s ease both; animation-delay: 0.3s; }
 
+/* Main page: "Some of the topics covered in this course", a grid of small live animations */
+.course-tiles { margin: 40px 0 8px; animation: rise 0.5s ease both; animation-delay: 0.5s; }
+.course-tiles-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-bottom: 18px;
+}
+.course-tiles-head .prompt { margin-bottom: 4px; }
+.course-tiles-head h2 { margin: 0; font-size: clamp(1.3rem, 3vw, 1.7rem); }
+.course-tiles-note { margin: 0; color: var(--muted); font-size: 0.85rem; }
+.ctiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 16px;
+}
+.ctile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.ctile-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.ctile-dot { width: 9px; height: 9px; border-radius: 50%; background: rgb(var(--type-video)); flex: none; }
+.ctile-dot:nth-child(2) { background: rgb(var(--type-quiz)); }
+.ctile-dot:nth-child(3) { background: var(--accent); }
+.ctile-file { margin-inline-start: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ctile-canvas, .ctile-ls { display: block; width: 100%; aspect-ratio: 280 / 190; background: var(--bg); }
+.ctile-ls {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: rgb(var(--type-text));
+}
+.ctile-body { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px 14px; }
+.ctile-unit {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.ctile-title { margin: 0; font-size: 0.95rem; line-height: 1.4; font-weight: 600; }
+
 /* ---------- Topic page ---------- */
 /* Topic list: a sidebar on wide screens; on phones, a sticky bar that opens the list */
 #app { min-width: 0; }

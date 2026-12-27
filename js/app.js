@@ -358,7 +358,7 @@
   const topicHref = (id) => (!id ? './' : id.startsWith('?') ? id : `?id=${encodeURIComponent(id)}`);
 
   // The Main page text comes from a Markdown file (site.home, default "home.md").
-  function showHome(main, site) {
+  function showHome(main, site, topics) {
     const title = pick(site, 'title') || t('Class Resources');
     const author = pick(site, 'author');
     const subtitle = pick(site, 'subtitle');
@@ -385,6 +385,7 @@
         subtitle ? el('p', { class: 'hero-sub', text: subtitle }) : null,
       ),
       article,
+      ...(window.HomeTiles ? [window.HomeTiles.create(topics)] : []),
     );
   }
 
@@ -1730,7 +1731,7 @@
       if (id === SEARCH) {
         document.title = t('Search Results · {site}', { site: fullName });
         results.show(main, query);
-      } else if (id === MAIN) showHome(main, data.site);
+      } else if (id === MAIN) showHome(main, data.site, topics);
       else if (id === LESSONS) showLessons(main, lessons, topics, fullName);
       else if (id.startsWith('?lesson=')) showLesson(main, lessons, Number(id.slice('?lesson='.length)), topics, fullName);
       else if (id === STATS) {
