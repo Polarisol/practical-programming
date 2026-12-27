@@ -20,8 +20,8 @@
 
   // In the order of the units on the site. units: ids from topics.json, shown as "A · B".
   const TILES = [
-    { id: 'ai', file: 'prompt.txt', units: ['using-ai'], title: 'Learn how to use AI correctly in your work, while staying in control' },
     { id: 'basics', file: 'robots.py', units: ['python-basics', 'oop'], title: 'Understand the code to stay in control' },
+    { id: 'ai', file: 'prompt.txt', units: ['using-ai'], title: 'Learn how to use AI correctly in your work, so you get exactly what you want' },
     { id: 'hmi', file: 'control_panel.py', units: ['pyside6'], title: 'Create desktop apps and human machine interfaces' },
     { id: 'git', file: 'git log --graph', units: ['using-git'], title: 'Code maintenance and code sharing. Join the open-source community' },
     { id: 'gui', file: 'grades_viewer.py', units: ['matplotlib', 'pyside6'], title: 'Learn the correct way to present data' },

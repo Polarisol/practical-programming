@@ -345,7 +345,7 @@
     // Main page: course tiles
     'Some of the topics covered in this course': 'חלק מהנושאים שנלמד בקורס',
     'Every example here is running live.': 'כל הדוגמאות כאן רצות בזמן אמת.',
-    'Learn how to use AI correctly in your work, while staying in control': 'למדו להשתמש ב-AI נכון בעבודה שלכם, ולהישאר בשליטה',
+    'Learn how to use AI correctly in your work, so you get exactly what you want': 'למדו להשתמש ב-AI נכון בעבודה שלכם, כדי לקבל בדיוק את מה שאתם רוצים',
     'Learn the correct way to present data': 'למדו את הדרך הנכונה להציג נתונים',
     'Code maintenance and code sharing. Join the open-source community': 'תחזוקת קוד ושיתוף קוד. הצטרפו לקהילת הקוד הפתוח',
     'Simulate physical processes such as heat dissipation using the finite difference method': 'צרו סימולציות של תהליכים פיזיקליים, כמו פיזור חום, בשיטת ההפרשים הסופיים',
