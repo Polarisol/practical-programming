@@ -12,6 +12,76 @@ Check what you know about SQL and SQLite in Python. Unless a question says other
 | 6  | Daniel | 90    | NULL      |
 | 7  | Dana   | 77    | Haifa     |
 
+## Why do real programs keep their data in a database instead of in lists or text files?
+- [ ] Lists and text files can't hold numbers, only text
+  > Both can hold numbers. The problem appears when there is a lot of data.
+- [x] A database keeps the data organised in tables, saves it, and lets us find what we need quickly even when there is a lot of it
+  > Right! Lists disappear when the program ends, and searching big text files gets slow and messy. A database solves both.
+- [ ] Databases make the program run without any bugs
+  > A database helps us store and find data. It doesn't fix the bugs in our code.
+- [ ] Python doesn't allow saving data in files
+  > Python can save files easily. Files just get hard to manage as the data grows.
+> Most real programs need to **store data** and find it again later. For a few values a list or a file is fine. As the data grows, a **database** keeps it organised in tables and answers our questions about it quickly.
+
+## Where can you find SQL databases?
+- [x] In apps on your phone
+  > Yes. Phone apps keep their contacts, messages and settings in SQLite databases.
+- [x] In a car's navigation and entertainment system
+  > Yes. Cars have computers inside, and they store maps, contacts and settings in databases too.
+- [x] Behind online services like shops, banks and social networks
+  > Yes. Every order, payment and post is a row in a table on the service's servers.
+- [x] In programs on your PC, like your web browser
+  > Yes. Your browser keeps its history and bookmarks in SQLite files.
+- [ ] Only in the server rooms of big companies, never on your own devices
+  > Big companies use databases, but so does almost every device you own. SQLite is inside every phone and every web browser.
+> SQL databases are **everywhere**: phone apps, cars, websites and online services, and desktop software. That's why SQL is one of the most useful things a programmer can know.
+
+## What could happen if we put a user's input into a query with an f-string?
+```python
+name = input('Name: ')
+cur.execute(f"SELECT * FROM students WHERE name = '{name}'")
+```
+- [x] The user can type text that changes our SQL command, for example to see every student
+  > Right. Typing `x' OR '1'='1` turns the condition into one that is always true. This is **SQL injection**.
+- [x] A malicious user could even delete a whole table or log in without a password
+  > Right. Once users can change our command, they can make it do things we never meant it to do.
+- [x] A name like `O'Brien` breaks the query with an error
+  > Right. The `'` in the name closes the SQL text too early, so the command no longer makes sense.
+- [ ] Nothing bad, f-strings are just a little slower than `?`
+  > The problem isn't speed. With an f-string, the database can't tell our command apart from the user's text.
+> When user input is glued into the SQL string, the user's text becomes part of our command. Always use `?` placeholders and pass the values separately: `cur.execute('... WHERE name = ?', (name,))`.
+
+## When we write `SELECT name FROM students WHERE grade > 90`, who decides *how* to find the rows?
+- [ ] We do, by writing a loop over the rows
+  > With SQL we don't write the loop. We only describe the result we want.
+- [x] The database does. We only say *what* we want
+  > Correct! SQL describes **what** we want, and the database works out **how** to get it quickly.
+- [ ] The cursor, which checks the rows one by one in Python
+  > The cursor only sends our SQL to the database and brings back the results.
+> SQL is a language for asking questions about data. We say **what** we want, and the database works out **how** to get it.
+
+## Which of these are true about SQLite?
+- [x] The whole database is a single file, like `school.db`
+  > Right. There is no separate server, just one file on the disk.
+- [ ] You must install and run a database server before you can use it
+  > That's true for MySQL or PostgreSQL, not for SQLite. SQLite has no server at all.
+- [x] It comes built into Python as the `sqlite3` module
+  > Right. There is nothing to `pip install`.
+- [ ] The SQL you learn with it works only in SQLite
+  > The SQL you learn here works almost the same in MySQL, PostgreSQL and other databases.
+> **SQLite** keeps the whole database in one file and comes with Python, which makes it great for learning. It is also used for real, in every phone and every web browser.
+
+## Why does a table usually have an `id` column as its **primary key**?
+- [ ] To count how many rows the table has
+  > `COUNT(*)` counts rows. Ids can have gaps after rows are deleted, so the biggest id isn't the count.
+- [ ] Because SQL can't sort rows without it
+  > `ORDER BY` can sort by any column.
+- [x] Its value is unique for every row, so we can always point to exactly one row
+  > Correct! Two students can share a name, but never an id. That's why `UPDATE` and `DELETE` usually use `WHERE id = ?`.
+- [ ] To make the table take less space
+  > The `id` is an extra column, so it doesn't save space. Its job is to identify each row.
+> The **primary key** identifies each row. Other tables can point to a row by its id (a **foreign key**) instead of copying its data.
+
 ## Which SQL command do we use to *read* rows from a table?
 - [ ] `READ`
   > There is no `READ` command in SQL. The "R" in CRUD stands for Read, but the command has a different name.
