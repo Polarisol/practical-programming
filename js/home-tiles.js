@@ -18,7 +18,7 @@
   const LW = 280;
   const LH = 190;
 
-  // In the order of the units on the site. units: ids from topics.json, shown as "A · B"; label: a name of its own instead.
+  // In the order of the units on the site. units: ids from topics.json, shown as "A · B"; extra: more names after them; label: a name of its own instead.
   const TILES = [
     { id: 'basics', file: 'robots.py', units: ['python-basics', 'oop'], title: 'Understand the code to stay in control' },
     { id: 'ai', file: 'prompt.txt', units: ['using-ai'], title: 'Learn how to use AI correctly in your work, so you get exactly what you want' },
@@ -26,7 +26,7 @@
     { id: 'git', file: 'git log --graph', units: ['using-git'], title: 'Code maintenance and code sharing. Join the open-source community' },
     { id: 'gui', file: 'grades_viewer.py', units: ['matplotlib', 'pyside6'], title: 'Learn the correct way to present data' },
     { id: 'linalg', file: 'matmul.py', units: ['numpy', 'pandas'], title: 'Quick data handling, and linear algebra at the speed of the C language' },
-    { id: 'risk', file: 'simulations.py', units: ['monte-carlo', 'statistics'], title: 'Solve problems and get answers to tough questions using numerical simulations and statistics' },
+    { id: 'risk', file: 'simulations.py', units: ['monte-carlo', 'statistics'], extra: ['Numerical Analysis'], title: 'Solve problems and get answers to tough questions using numerical simulations and statistics' },
     { id: 'math', file: 'solve.py', units: ['sympy', 'matplotlib'], title: 'Apply analytical solutions to get exact answers fast' },
     { id: 'knn', file: 'knn.py', units: ['machine-learning'], title: 'Train a machine learning model on your data and use it to solve problems' },
     { id: 'llm', file: 'agent.py', units: ['integrating-llms'], title: 'Integrating LLM agents with tools to provide an extremely wide range of operations and integrated analysis' },
@@ -171,6 +171,16 @@
       this.robot(ctx, c, px + pw / 2, base - 8, 1, null, { outline: true });
       font(ctx, c, 10, 600); ctx.fillStyle = c.blue; ctx.textAlign = 'center'; label(ctx, t('blueprint'), px + pw / 2, 20);
       ctx.fillStyle = c.text; label(ctx, t('objects'), 198, 20); ctx.textAlign = 'left';
+      // A little Python above the robots: a list and a dictionary.
+      const lines = [
+        [['sizes', 'text'], [' = [', 'muted'], ['0.75', 'blue'], [', ', 'muted'], ['1.05', 'blue'], [', ', 'muted'], ['0.85', 'blue'], [']', 'muted']],
+        [['bot', 'text'], [' = {', 'muted'], ['"name"', 'hot'], [': ', 'muted'], ['"Rex"', 'hot'], [',', 'muted']],
+        [['       ', 'text'], ['"jumps"', 'hot'], [': ', 'muted'], ['True', 'pink'], ['}', 'muted']],
+      ];
+      lines.forEach((parts, i) => {
+        let x = 122;
+        for (const [txt, col] of parts) { font(ctx, c, 9, col === 'text' ? 600 : 400); ctx.fillStyle = c[col]; ctx.fillText(txt, x, 40 + i * 13); x += ctx.measureText(txt).width; }
+      });
       ctx.strokeStyle = c.muted; ctx.beginPath(); ctx.moveTo(px + pw / 2 + 34, 16.5); ctx.lineTo(168, 16.5); ctx.lineTo(163, 13); ctx.moveTo(168, 16.5); ctx.lineTo(163, 20); ctx.stroke();
       // Each robot is stamped out, then lives its own life.
       this.bots.forEach((b, i) => {
@@ -740,7 +750,7 @@
         bar(tile.file),
         canvas,
         el('div', { class: 'ctile-body' },
-          el('p', { class: 'ctile-unit', text: tile.label ? t(tile.label) : tile.units.map(unitName).join(' · ') }),
+          el('p', { class: 'ctile-unit', text: tile.label ? t(tile.label) : [...tile.units.map(unitName), ...(tile.extra || []).map((x) => t(x))].join(' · ') }),
           el('h3', { class: 'ctile-title', text: t(tile.title) })));
     });
     tiles.push(el('div', { class: 'ctile' },

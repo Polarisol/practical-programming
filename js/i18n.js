@@ -371,6 +371,7 @@
     'deadline': 'מועד הגשה',
     'finish day': 'יום סיום',
     'heat flow': 'מעבר חום',
+    'Numerical Analysis': 'אנליזה נומרית',
     'on time: {p}%': 'בזמן: {p}%',
     'you': 'אתם',
     'colour = speed': 'צבע = מהירות',
