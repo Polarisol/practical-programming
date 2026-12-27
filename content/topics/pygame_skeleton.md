@@ -10,13 +10,17 @@ pip install pygame
 
 ## The Big Picture: The Game Loop
 
-A game is like a flip book. Every page (a **frame**) is a still picture, and when the pages change fast enough, things look like they move. The skeleton draws 60 frames every second, and for **every frame** it does 3 steps:
+![The structure of the PyGame skeleton. __init__ initializes the variables and calls load_and_initialize_resources, which loads sounds, images and so on. Then run creates the window, starts the game and starts the game loop while keeping track of the time. The loop goes again and again through handle_events, which reacts to keyboard and mouse events, calculations, which changes the variables according to the desired logic, and draw, which draws the background and objects using the variables, and then back to handle_events](content/images/pygame_skeleton_structure.png)
+
+The diagram shows the whole skeleton. The top part runs **once**, when the game is created: `__init__` sets up the game's variables and calls `load_and_initialize_resources` to load images and sounds. Then `run` opens the window and starts the **game loop**, the colored boxes, which goes around and around until the game ends.
+
+A game is like a flip book. Every page (a **frame**) is a still picture, and when the pages change fast enough, things look like they move. The skeleton draws 60 frames every second, and for **every frame** it goes once around the loop, in 3 steps:
 
 1. `handle_events` - what did the player do? (keys, mouse, closing the window)
 2. `calculations` - update the game: move things, check collisions, count points.
 3. `draw` - draw the new frame on the screen.
 
-This repeats until the player closes the window. You never call these methods yourself: the loop in `run` calls them for you.
+This repeats until the player closes the window. You never call these methods yourself: the loop in `run` calls them for you. Notice how the variables connect the boxes: `handle_events` and `calculations` **change** them, and `draw` only **uses** them to draw.
 
 Each method has a place marked with dashed lines, like this:
 
