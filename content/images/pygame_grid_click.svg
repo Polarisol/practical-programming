@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 600" width="680" height="600">
+  <rect x="0" y="0" width="680" height="600" rx="18" fill="#f6f3ec"/>
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d64545"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6fd6"/></marker><marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e07a2e"/></marker><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4a3a2a"/></marker></defs>
+  <text x="340.0" y="36" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="700" fill="#4a3a2a" text-anchor="middle" direction="ltr">From pixels to a cell: which cell was clicked?</text>
+  <rect x="40" y="70" width="600" height="400" fill="#ffffff" stroke="#d8cfbf" stroke-width="2"/>
+  <rect x="180" y="150" width="40" height="40" fill="rgb(214,174,231)" stroke="#404040" stroke-width="1"/>
+  <rect x="220" y="150" width="40" height="40" fill="rgb(151,156,161)" stroke="#404040" stroke-width="1"/>
+  <rect x="260" y="150" width="40" height="40" fill="rgb(224,153,189)" stroke="#404040" stroke-width="1"/>
+  <rect x="300" y="150" width="40" height="40" fill="rgb(148,160,240)" stroke="#404040" stroke-width="1"/>
+  <rect x="340" y="150" width="40" height="40" fill="rgb(236,156,195)" stroke="#404040" stroke-width="1"/>
+  <rect x="380" y="150" width="40" height="40" fill="rgb(160,237,153)" stroke="#404040" stroke-width="1"/>
+  <rect x="420" y="150" width="40" height="40" fill="rgb(168,191,154)" stroke="#404040" stroke-width="1"/>
+  <rect x="460" y="150" width="40" height="40" fill="rgb(231,151,191)" stroke="#404040" stroke-width="1"/>
+  <rect x="180" y="190" width="40" height="40" fill="rgb(150,170,206)" stroke="#404040" stroke-width="1"/>
+  <rect x="220" y="190" width="40" height="40" fill="rgb(236,173,167)" stroke="#404040" stroke-width="1"/>
+  <rect x="260" y="190" width="40" height="40" fill="rgb(210,181,163)" stroke="#404040" stroke-width="1"/>
+  <rect x="300" y="190" width="40" height="40" fill="rgb(183,225,162)" stroke="#404040" stroke-width="1"/>
+  <rect x="340" y="190" width="40" height="40" fill="rgb(154,153,187)" stroke="#404040" stroke-width="1"/>
+  <rect x="380" y="190" width="40" height="40" fill="rgb(254,238,212)" stroke="#404040" stroke-width="1"/>
+  <rect x="420" y="190" width="40" height="40" fill="rgb(247,244,223)" stroke="#404040" stroke-width="1"/>
+  <rect x="460" y="190" width="40" height="40" fill="rgb(209,197,181)" stroke="#404040" stroke-width="1"/>
+  <rect x="180" y="230" width="40" height="40" fill="rgb(196,158,209)" stroke="#404040" stroke-width="1"/>
+  <rect x="220" y="230" width="40" height="40" fill="rgb(254,219,243)" stroke="#404040" stroke-width="1"/>
+  <rect x="260" y="230" width="40" height="40" fill="rgb(206,156,167)" stroke="#404040" stroke-width="1"/>
+  <rect x="300" y="230" width="40" height="40" fill="rgb(236,178,219)" stroke="#404040" stroke-width="1"/>
+  <rect x="340" y="230" width="40" height="40" fill="rgb(77,250,215)" stroke="#404040" stroke-width="1"/>
+  <rect x="380" y="230" width="40" height="40" fill="rgb(149,157,212)" stroke="#404040" stroke-width="1"/>
+  <rect x="420" y="230" width="40" height="40" fill="rgb(218,220,254)" stroke="#404040" stroke-width="1"/>
+  <rect x="460" y="230" width="40" height="40" fill="rgb(245,156,161)" stroke="#404040" stroke-width="1"/>
+  <rect x="180" y="270" width="40" height="40" fill="rgb(202,249,155)" stroke="#404040" stroke-width="1"/>
+  <rect x="220" y="270" width="40" height="40" fill="rgb(154,211,242)" stroke="#404040" stroke-width="1"/>
+  <rect x="260" y="270" width="40" height="40" fill="rgb(205,228,219)" stroke="#404040" stroke-width="1"/>
+  <rect x="300" y="270" width="40" height="40" fill="rgb(145,246,221)" stroke="#404040" stroke-width="1"/>
+  <rect x="340" y="270" width="40" height="40" fill="rgb(178,166,253)" stroke="#404040" stroke-width="1"/>
+  <rect x="380" y="270" width="40" height="40" fill="rgb(153,190,206)" stroke="#404040" stroke-width="1"/>
+  <rect x="420" y="270" width="40" height="40" fill="rgb(169,196,231)" stroke="#404040" stroke-width="1"/>
+  <rect x="460" y="270" width="40" height="40" fill="rgb(230,254,158)" stroke="#404040" stroke-width="1"/>
+  <rect x="180" y="310" width="40" height="40" fill="rgb(178,243,232)" stroke="#404040" stroke-width="1"/>
+  <rect x="220" y="310" width="40" height="40" fill="rgb(204,171,239)" stroke="#404040" stroke-width="1"/>
+  <rect x="260" y="310" width="40" height="40" fill="rgb(204,235,222)" stroke="#404040" stroke-width="1"/>
+  <rect x="300" y="310" width="40" height="40" fill="rgb(227,193,174)" stroke="#404040" stroke-width="1"/>
+  <rect x="340" y="310" width="40" height="40" fill="rgb(159,180,174)" stroke="#404040" stroke-width="1"/>
+  <rect x="380" y="310" width="40" height="40" fill="rgb(193,193,142)" stroke="#404040" stroke-width="1"/>
+  <rect x="420" y="310" width="40" height="40" fill="rgb(251,182,200)" stroke="#404040" stroke-width="1"/>
+  <rect x="460" y="310" width="40" height="40" fill="rgb(205,141,173)" stroke="#404040" stroke-width="1"/>
+  <rect x="180" y="350" width="40" height="40" fill="rgb(236,225,213)" stroke="#404040" stroke-width="1"/>
+  <rect x="220" y="350" width="40" height="40" fill="rgb(169,152,245)" stroke="#404040" stroke-width="1"/>
+  <rect x="260" y="350" width="40" height="40" fill="rgb(230,231,232)" stroke="#404040" stroke-width="1"/>
+  <rect x="300" y="350" width="40" height="40" fill="rgb(230,164,250)" stroke="#404040" stroke-width="1"/>
+  <rect x="340" y="350" width="40" height="40" fill="rgb(232,154,183)" stroke="#404040" stroke-width="1"/>
+  <rect x="380" y="350" width="40" height="40" fill="rgb(155,187,241)" stroke="#404040" stroke-width="1"/>
+  <rect x="420" y="350" width="40" height="40" fill="rgb(177,165,218)" stroke="#404040" stroke-width="1"/>
+  <rect x="460" y="350" width="40" height="40" fill="rgb(151,163,140)" stroke="#404040" stroke-width="1"/>
+  <rect x="340" y="230" width="40" height="40" fill="none" stroke="#d64545" stroke-width="3"/>
+  <text x="200" y="142" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#2f6fd6" text-anchor="middle" direction="ltr">0</text>
+  <text x="240" y="142" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#2f6fd6" text-anchor="middle" direction="ltr">1</text>
+  <text x="280" y="142" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#2f6fd6" text-anchor="middle" direction="ltr">2</text>
+  <text x="320" y="142" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#2f6fd6" text-anchor="middle" direction="ltr">3</text>
+  <text x="360" y="142" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#2f6fd6" text-anchor="middle" direction="ltr">4</text>
+  <text x="400" y="142" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#2f6fd6" text-anchor="middle" direction="ltr">5</text>
+  <text x="440" y="142" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#2f6fd6" text-anchor="middle" direction="ltr">6</text>
+  <text x="480" y="142" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#2f6fd6" text-anchor="middle" direction="ltr">7</text>
+  <text x="172" y="174" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#2f6fd6" text-anchor="end" direction="ltr">0</text>
+  <text x="172" y="214" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#2f6fd6" text-anchor="end" direction="ltr">1</text>
+  <text x="172" y="254" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#2f6fd6" text-anchor="end" direction="ltr">2</text>
+  <text x="172" y="294" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#2f6fd6" text-anchor="end" direction="ltr">3</text>
+  <text x="172" y="334" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#2f6fd6" text-anchor="end" direction="ltr">4</text>
+  <text x="172" y="374" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#2f6fd6" text-anchor="end" direction="ltr">5</text>
+  <text x="340" y="122" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#2f6fd6" text-anchor="middle" direction="ltr">col →</text>
+  <text x="150" y="270" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#2f6fd6" text-anchor="end" direction="ltr">row ↓</text>
+  <circle cx="40" cy="70" r="4" fill="#4a3a2a"/>  <text x="46" y="86" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#4a3a2a" text-anchor="start" direction="ltr">(0, 0)</text>
+
+  <line x1="40" y1="245" x2="358" y2="245" stroke="#2f6fd6" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <line x1="358" y1="70" x2="358" y2="245" stroke="#2f6fd6" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <path d="M358,245 l0,22 l6,-6 l5,11 l4,-2 l-5,-11 l8,0 z" fill="#ffffff" stroke="#000" stroke-width="1.5"/>
+  <text x="610" y="241" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#2f6fd6" text-anchor="middle" direction="ltr">click at</text>
+  <text x="610" y="259" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#2f6fd6" text-anchor="middle" direction="ltr">(318, 175)</text>
+  <line x1="545" y1="247" x2="372" y2="257" stroke="#2f6fd6" stroke-width="1.2" marker-end="url(#ab)"/>
+  <text x="40" y="505" font-family="Consolas, Menlo, monospace" font-size="13" font-weight="400" fill="#4a3a2a" text-anchor="start" direction="ltr">col = (mouse_x - GRID_X) // CELL_SIZE = (318 - 140) // 40 = 178 // 40 = 4</text>
+  <text x="40" y="529" font-family="Consolas, Menlo, monospace" font-size="13" font-weight="400" fill="#4a3a2a" text-anchor="start" direction="ltr">row = (mouse_y - GRID_Y) // CELL_SIZE = (175 -  80) // 40 =  95 // 40 = 2</text>
+  <text x="40" y="561" font-family="Consolas, Menlo, monospace" font-size="14" font-weight="700" fill="#d64545" text-anchor="start" direction="ltr">self.grid[2][4]</text>
+</svg>

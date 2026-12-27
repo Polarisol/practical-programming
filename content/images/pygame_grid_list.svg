@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 440" width="680" height="440">
+  <rect x="0" y="0" width="680" height="440" rx="18" fill="#f6f3ec"/>
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d64545"/></marker><marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f6fd6"/></marker><marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e07a2e"/></marker><marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4a3a2a"/></marker></defs>
+  <text x="340.0" y="36" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="700" fill="#4a3a2a" text-anchor="middle" direction="ltr">The grid is a list of rows</text>
+  <text x="176" y="78" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#2f6fd6" text-anchor="middle" direction="ltr">0</text>
+  <text x="220" y="78" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#2f6fd6" text-anchor="middle" direction="ltr">1</text>
+  <text x="264" y="78" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#2f6fd6" text-anchor="middle" direction="ltr">2</text>
+  <text x="308" y="78" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#2f6fd6" text-anchor="middle" direction="ltr">3</text>
+  <text x="352" y="78" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#2f6fd6" text-anchor="middle" direction="ltr">4</text>
+  <text x="396" y="78" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#2f6fd6" text-anchor="middle" direction="ltr">5</text>
+  <text x="440" y="78" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#2f6fd6" text-anchor="middle" direction="ltr">6</text>
+  <text x="484" y="78" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#2f6fd6" text-anchor="middle" direction="ltr">7</text>
+  <text x="136" y="115" font-family="Consolas, Menlo, monospace" font-size="13" font-weight="400" fill="#4a3a2a" text-anchor="end" direction="ltr">self.grid[0]</text>
+  <rect x="150" y="88" width="360" height="42" rx="6" fill="#ffffff" stroke="#d8cfbf" stroke-width="1.5"/>
+  <rect x="158" y="93" width="36" height="32" fill="rgb(165,77,202)" stroke="#404040" stroke-width="1"/>
+  <rect x="202" y="93" width="36" height="32" fill="rgb(24,37,48)" stroke="#404040" stroke-width="1"/>
+  <rect x="246" y="93" width="36" height="32" fill="rgb(187,29,109)" stroke="#404040" stroke-width="1"/>
+  <rect x="290" y="93" width="36" height="32" fill="rgb(19,44,222)" stroke="#404040" stroke-width="1"/>
+  <rect x="334" y="93" width="36" height="32" fill="rgb(214,35,123)" stroke="#404040" stroke-width="1"/>
+  <rect x="378" y="93" width="36" height="32" fill="rgb(46,217,30)" stroke="#404040" stroke-width="1"/>
+  <rect x="422" y="93" width="36" height="32" fill="rgb(63,114,31)" stroke="#404040" stroke-width="1"/>
+  <rect x="466" y="93" width="36" height="32" fill="rgb(203,25,113)" stroke="#404040" stroke-width="1"/>
+  <text x="136" y="163" font-family="Consolas, Menlo, monospace" font-size="13" font-weight="400" fill="#4a3a2a" text-anchor="end" direction="ltr">self.grid[1]</text>
+  <rect x="150" y="136" width="360" height="42" rx="6" fill="#ffffff" stroke="#d8cfbf" stroke-width="1.5"/>
+  <rect x="158" y="141" width="36" height="32" fill="rgb(23,68,148)" stroke="#404040" stroke-width="1"/>
+  <rect x="202" y="141" width="36" height="32" fill="rgb(214,73,60)" stroke="#404040" stroke-width="1"/>
+  <rect x="246" y="141" width="36" height="32" fill="rgb(157,92,52)" stroke="#404040" stroke-width="1"/>
+  <rect x="290" y="141" width="36" height="32" fill="rgb(96,190,49)" stroke="#404040" stroke-width="1"/>
+  <rect x="334" y="141" width="36" height="32" fill="rgb(32,30,105)" stroke="#404040" stroke-width="1"/>
+  <rect x="378" y="141" width="36" height="32" fill="rgb(254,218,160)" stroke="#404040" stroke-width="1"/>
+  <rect x="422" y="141" width="36" height="32" fill="rgb(238,232,185)" stroke="#404040" stroke-width="1"/>
+  <rect x="466" y="141" width="36" height="32" fill="rgb(153,127,92)" stroke="#404040" stroke-width="1"/>
+  <text x="136" y="211" font-family="Consolas, Menlo, monospace" font-size="13" font-weight="400" fill="#d64545" text-anchor="end" direction="ltr">self.grid[2]</text>
+  <rect x="150" y="184" width="360" height="42" rx="6" fill="#fbe9e9" stroke="#d64545" stroke-width="2"/>
+  <rect x="158" y="189" width="36" height="32" fill="rgb(124,41,153)" stroke="#404040" stroke-width="1"/>
+  <rect x="202" y="189" width="36" height="32" fill="rgb(253,175,229)" stroke="#404040" stroke-width="1"/>
+  <rect x="246" y="189" width="36" height="32" fill="rgb(147,37,60)" stroke="#404040" stroke-width="1"/>
+  <rect x="290" y="189" width="36" height="32" fill="rgb(214,84,175)" stroke="#404040" stroke-width="1"/>
+  <rect x="334" y="189" width="36" height="32" fill="rgb(77,250,215)" stroke="#404040" stroke-width="1"/>
+  <rect x="378" y="189" width="36" height="32" fill="rgb(20,39,160)" stroke="#404040" stroke-width="1"/>
+  <rect x="422" y="189" width="36" height="32" fill="rgb(174,179,254)" stroke="#404040" stroke-width="1"/>
+  <rect x="466" y="189" width="36" height="32" fill="rgb(233,35,47)" stroke="#404040" stroke-width="1"/>
+  <text x="136" y="259" font-family="Consolas, Menlo, monospace" font-size="13" font-weight="400" fill="#4a3a2a" text-anchor="end" direction="ltr">self.grid[3]</text>
+  <rect x="150" y="232" width="360" height="42" rx="6" fill="#ffffff" stroke="#d8cfbf" stroke-width="1.5"/>
+  <rect x="158" y="237" width="36" height="32" fill="rgb(138,242,33)" stroke="#404040" stroke-width="1"/>
+  <rect x="202" y="237" width="36" height="32" fill="rgb(31,158,228)" stroke="#404040" stroke-width="1"/>
+  <rect x="246" y="237" width="36" height="32" fill="rgb(145,197,177)" stroke="#404040" stroke-width="1"/>
+  <rect x="290" y="237" width="36" height="32" fill="rgb(11,236,181)" stroke="#404040" stroke-width="1"/>
+  <rect x="334" y="237" width="36" height="32" fill="rgb(86,59,252)" stroke="#404040" stroke-width="1"/>
+  <rect x="378" y="237" width="36" height="32" fill="rgb(30,111,147)" stroke="#404040" stroke-width="1"/>
+  <rect x="422" y="237" width="36" height="32" fill="rgb(66,126,203)" stroke="#404040" stroke-width="1"/>
+  <rect x="466" y="237" width="36" height="32" fill="rgb(200,254,41)" stroke="#404040" stroke-width="1"/>
+  <text x="136" y="307" font-family="Consolas, Menlo, monospace" font-size="13" font-weight="400" fill="#4a3a2a" text-anchor="end" direction="ltr">self.grid[4]</text>
+  <rect x="150" y="280" width="360" height="42" rx="6" fill="#ffffff" stroke="#d8cfbf" stroke-width="1.5"/>
+  <rect x="158" y="285" width="36" height="32" fill="rgb(85,229,205)" stroke="#404040" stroke-width="1"/>
+  <rect x="202" y="285" width="36" height="32" fill="rgb(142,70,220)" stroke="#404040" stroke-width="1"/>
+  <rect x="246" y="285" width="36" height="32" fill="rgb(142,212,183)" stroke="#404040" stroke-width="1"/>
+  <rect x="290" y="285" width="36" height="32" fill="rgb(194,118,77)" stroke="#404040" stroke-width="1"/>
+  <rect x="334" y="285" width="36" height="32" fill="rgb(42,90,77)" stroke="#404040" stroke-width="1"/>
+  <rect x="378" y="285" width="36" height="32" fill="rgb(118,119,6)" stroke="#404040" stroke-width="1"/>
+  <rect x="422" y="285" width="36" height="32" fill="rgb(248,93,134)" stroke="#404040" stroke-width="1"/>
+  <rect x="466" y="285" width="36" height="32" fill="rgb(144,2,74)" stroke="#404040" stroke-width="1"/>
+  <text x="136" y="355" font-family="Consolas, Menlo, monospace" font-size="13" font-weight="400" fill="#4a3a2a" text-anchor="end" direction="ltr">self.grid[5]</text>
+  <rect x="150" y="328" width="360" height="42" rx="6" fill="#ffffff" stroke="#d8cfbf" stroke-width="1.5"/>
+  <rect x="158" y="333" width="36" height="32" fill="rgb(214,189,163)" stroke="#404040" stroke-width="1"/>
+  <rect x="202" y="333" width="36" height="32" fill="rgb(64,27,233)" stroke="#404040" stroke-width="1"/>
+  <rect x="246" y="333" width="36" height="32" fill="rgb(200,203,204)" stroke="#404040" stroke-width="1"/>
+  <rect x="290" y="333" width="36" height="32" fill="rgb(201,53,246)" stroke="#404040" stroke-width="1"/>
+  <rect x="334" y="333" width="36" height="32" fill="rgb(205,31,97)" stroke="#404040" stroke-width="1"/>
+  <rect x="378" y="333" width="36" height="32" fill="rgb(34,106,225)" stroke="#404040" stroke-width="1"/>
+  <rect x="422" y="333" width="36" height="32" fill="rgb(83,56,174)" stroke="#404040" stroke-width="1"/>
+  <rect x="466" y="333" width="36" height="32" fill="rgb(26,52,0)" stroke="#404040" stroke-width="1"/>
+  <rect x="331" y="186" width="42" height="38" fill="none" stroke="#d64545" stroke-width="3"/>
+  <text x="352" y="402" font-family="Consolas, Menlo, monospace" font-size="14" font-weight="700" fill="#d64545" text-anchor="middle" direction="ltr">self.grid[2][4]  →  (77, 250, 215)</text>
+</svg>
