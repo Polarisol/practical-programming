@@ -21,7 +21,7 @@
   // In the order of the units on the site. units: ids from topics.json, shown as "A · B".
   const TILES = [
     { id: 'ai', file: 'prompt.txt', units: ['using-ai'], title: 'Learn how to use AI correctly in your work, while staying in control' },
-    { id: 'basics', file: 'dog.py', units: ['python-basics', 'oop'], title: 'Understand the code to stay in control' },
+    { id: 'basics', file: 'robots.py', units: ['python-basics', 'oop'], title: 'Understand the code to stay in control' },
     { id: 'hmi', file: 'control_panel.py', units: ['pyside6'], title: 'Create desktop apps and human machine interfaces' },
     { id: 'git', file: 'git log --graph', units: ['using-git'], title: 'Code maintenance and code sharing. Join the open-source community' },
     { id: 'gui', file: 'grades_viewer.py', units: ['matplotlib', 'pyside6'], title: 'Learn the correct way to present data' },
@@ -131,50 +131,67 @@
     },
   };
 
-  // Programming basics + OOP: a debugger steps through a small class and shows the object being built.
+  // Python basics + OOP: one blueprint (a class) stamps out several robots (objects), each with its own
+  // colour and size, and then each one acts on its own.
   SIMS.basics = {
-    code: [
-      ['class ', 'kw', 'Dog', 'cls', ':', 'text'],
-      ['  def ', 'kw', '__init__', 'fn', '(self, name):', 'text'],
-      ['    self.name = name', 'text'],
-      ['    self.tricks = []', 'text'],
-      ['  def ', 'kw', 'learn', 'fn', '(self, t):', 'text'],
-      ['    self.tricks.append(t)', 'text'],
-      ['rex = ', 'text', 'Dog', 'cls', '(', 'text', '"Rex"', 'str', ')', 'text'],
-      ['rex.learn(', 'text', '"sit"', 'str', ')', 'text'],
-      ['rex.learn(', 'text', '"roll"', 'str', ')', 'text'],
-    ],
-    order: [6, 1, 2, 3, 6, 7, 4, 5, 8, 4, 5],
-    step(s) { s.t = ((s.t || 0) + 1) % (this.order.length * 40 + 120); },
-    still(s) { s.t = this.order.length * 40 + 20; },
+    bots: [{ x: 146, s: 0.75, col: 'accent' }, { x: 198, s: 1.05, col: 'hot' }, { x: 250, s: 0.85, col: 'pink' }],
+    step(s) { s.t = ((s.t || 0) + 1) % 520; },
+    still(s) { s.t = 330; },
+    robot(ctx, c, x, base, k, col, o = {}) {
+      const W = 30 * k, B = 30 * k, L = 10 * k, HW = 24 * k, HH = 18 * k;
+      const by = base - L - B, hy = by - 3 * k - HH;
+      ctx.lineWidth = 1.5;
+      const shape = (draw) => { if (o.outline) { ctx.setLineDash([3, 3]); ctx.strokeStyle = c.blue; draw(); ctx.stroke(); ctx.setLineDash([]); } else { ctx.fillStyle = col; draw(); ctx.fill(); } };
+      // legs, body, head
+      shape(() => { ctx.beginPath(); ctx.rect(x - W / 2 + 4 * k, base - L, 7 * k, L); ctx.rect(x + W / 2 - 11 * k, base - L, 7 * k, L); });
+      shape(() => roundRect(ctx, x - W / 2, by, W, B, 4 * k));
+      shape(() => roundRect(ctx, x - HW / 2, hy, HW, HH, 4 * k));
+      // antenna with its light
+      ctx.strokeStyle = o.outline ? c.blue : col; ctx.beginPath(); ctx.moveTo(x, hy); ctx.lineTo(x, hy - 8 * k); ctx.stroke();
+      ctx.fillStyle = o.light ? c.text : o.outline ? c.blue : col; dot(ctx, x, hy - 9 * k, (o.light ? 3.5 : 2.5) * k);
+      // arms: the left one hangs, the right one can wave
+      ctx.strokeStyle = o.outline ? c.blue : col; ctx.lineWidth = 4 * k; ctx.lineCap = 'round';
+      if (o.outline) { ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]); }
+      ctx.beginPath(); ctx.moveTo(x - W / 2, by + 6 * k); ctx.lineTo(x - W / 2 - 6 * k, by + 20 * k); ctx.stroke();
+      const a = o.arm || 0; ctx.beginPath(); ctx.moveTo(x + W / 2, by + 6 * k); ctx.lineTo(x + W / 2 + 14 * k * Math.sin(0.5 + a), by + 6 * k + 14 * k * Math.cos(0.5 + a)); ctx.stroke();
+      ctx.setLineDash([]); ctx.lineCap = 'butt'; ctx.lineWidth = 1;
+      // eyes
+      if (!o.outline) { ctx.fillStyle = c.bg; const e = (o.look || 0) * 3 * k; dot(ctx, x - 5 * k + e, hy + 8 * k, 2.4 * k); dot(ctx, x + 5 * k + e, hy + 8 * k, 2.4 * k); }
+    },
     draw(s, ctx, c) {
-      const n = Math.min(this.order.length - 1, Math.floor(s.t / 40)), done = s.t >= this.order.length * 40;
-      const line = this.order[n];
-      const colours = { kw: c.pink, cls: c.blue, fn: c.accent, str: c.hot, text: c.text };
-      const top = 26, lh = 17;
-      font(ctx, c, 10); ctx.fillStyle = c.muted; label(ctx, t('step {n} of {m}', { n: n + 1, m: this.order.length }), 10, 14);
-      if (!done) { ctx.fillStyle = c.faint; ctx.fillRect(0, top + line * lh - 12, 178, lh); ctx.fillStyle = c.accent; ctx.fillText('▶', 3, top + line * lh); }
-      this.code.forEach((parts, i) => {
-        let x = 14;
-        for (let k = 0; k < parts.length; k += 2) { font(ctx, c, 9.5, parts[k + 1] === 'text' ? 400 : 600); ctx.fillStyle = colours[parts[k + 1]]; ctx.fillText(parts[k], x, top + i * lh); x += ctx.measureText(parts[k]).width; }
-      });
-      // The object, as the debugger would show it.
-      const executed = this.order.slice(0, done ? this.order.length : n);
-      const ran = (lineNo, nth = 1) => executed.filter((x) => x === lineNo).length >= nth;
-      if (n >= 1) {
-        const bx = 184, by = 30, bw = 88;
-        const named = n >= 4 || done;
-        ctx.strokeStyle = c.accent; ctx.fillStyle = c.surface; roundRect(ctx, bx, by, bw, 112, 6); ctx.fill(); ctx.stroke();
-        font(ctx, c, 10, 700); ctx.fillStyle = c.accent; ctx.fillText(named ? 'rex: Dog' : 'self: Dog', bx + 6, by + 15);
-        font(ctx, c, 9.5); ctx.fillStyle = c.text;
-        if (ran(2)) ctx.fillText('name = "Rex"', bx + 6, by + 33);
-        if (ran(3)) {
-          ctx.fillText('tricks = [', bx + 6, by + 50);
-          const items = (ran(5, 1) ? 1 : 0) + (ran(5, 2) ? 1 : 0);
-          ctx.fillStyle = c.hot; ['"sit"', '"roll"'].slice(0, items).forEach((it, i) => ctx.fillText(`  ${it},`, bx + 6, by + 66 + i * 15));
-          ctx.fillStyle = c.text; ctx.fillText(']', bx + 6, by + 66 + items * 15);
+      const base = LH - 22;
+      // The blueprint
+      const px = 10, py = 30, pw = 92, ph = LH - 44;
+      ctx.fillStyle = c.faint; ctx.fillRect(px, py, pw, ph);
+      ctx.strokeStyle = c.faint; ctx.beginPath();
+      for (let x = px; x <= px + pw; x += 10) { ctx.moveTo(x + 0.5, py); ctx.lineTo(x + 0.5, py + ph); }
+      for (let y = py; y <= py + ph; y += 10) { ctx.moveTo(px, y + 0.5); ctx.lineTo(px + pw, y + 0.5); }
+      ctx.stroke();
+      ctx.strokeStyle = c.blue; ctx.strokeRect(px + 0.5, py + 0.5, pw, ph);
+      this.robot(ctx, c, px + pw / 2, base - 8, 1, null, { outline: true });
+      font(ctx, c, 10, 600); ctx.fillStyle = c.blue; ctx.textAlign = 'center'; label(ctx, t('blueprint'), px + pw / 2, 20);
+      ctx.fillStyle = c.text; label(ctx, t('objects'), 198, 20); ctx.textAlign = 'left';
+      ctx.strokeStyle = c.muted; ctx.beginPath(); ctx.moveTo(px + pw / 2 + 34, 16.5); ctx.lineTo(168, 16.5); ctx.lineTo(163, 13); ctx.moveTo(168, 16.5); ctx.lineTo(163, 20); ctx.stroke();
+      // Each robot is stamped out, then lives its own life.
+      this.bots.forEach((b, i) => {
+        const at = 50 + i * 55, k = Math.max(0, Math.min(1, (s.t - at) / 30));
+        if (s.t < at) return;
+        if (k < 1) { // a copy of the outline flies from the blueprint to its place
+          const e = k * k * (3 - 2 * k);
+          this.robot(ctx, c, px + pw / 2 + (b.x - px - pw / 2) * e, base - 8 + 8 * e, 1 + (b.s - 1) * e, null, { outline: true });
+          return;
         }
-      }
+        const live = s.t - (at + 30);
+        const o = {};
+        let x = b.x, y = base;
+        if (i === 0) o.arm = live > 60 ? -1.9 + 0.5 * Math.sin(live * 0.15) : 0;               // waves
+        if (i === 1) y = base - Math.max(0, Math.sin(live * 0.07)) * 14 * (live > 40 ? 1 : 0); // jumps
+        if (i === 2) { o.look = Math.sin(live * 0.05); o.light = live > 30 && Math.floor(live / 12) % 2 === 0; } // looks around, blinks
+        if (s.t > 470) { ctx.globalAlpha = Math.max(0, (520 - s.t) / 50); }
+        this.robot(ctx, c, x, y, b.s, c[b.col], o);
+        ctx.globalAlpha = 1;
+      });
+      ctx.strokeStyle = c.border; ctx.beginPath(); ctx.moveTo(118, base + 0.5); ctx.lineTo(LW - 6, base + 0.5); ctx.stroke();
     },
   };
 
