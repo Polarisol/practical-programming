@@ -34,6 +34,7 @@
     { id: 'sql', file: 'grades.sql', units: ['sql'], title: 'Create and connect to SQL databases' },
     { id: 'collide', file: 'particles.py', units: ['pygame', 'oop'], title: 'Simulate physical objects in motion' },
     { id: 'grid', file: 'find_path.py', units: ['graph-navigation'], title: 'Use algorithms to find the optimal path to your destination' },
+    { id: 'dist', file: 'build.sh', units: ['distribution'], title: 'Package your app and share it, so anyone can run it without installing anything' },
   ];
 
   // The last tile lists the units that have no picture of their own.
@@ -272,6 +273,45 @@
       });
       ctx.fillStyle = c.muted; font(ctx, c, 9.5); label(ctx, t('500 × 500 matrix product'), 12, LH - 8);
       if (fast) { ctx.fillStyle = c.accent; font(ctx, c, 11, 700); ctx.textAlign = 'right'; label(ctx, t('~7,000× faster'), LW - 12, LH - 8); ctx.textAlign = 'left'; }
+    },
+  };
+
+  // Distribution: the code is packed into one program and sent to other computers, where it just runs.
+  SIMS.dist = {
+    files: ['app.py', 'gui.py', 'numpy', 'PySide6'],
+    step(s) { s.t = ((s.t || 0) + 1) % 440; },
+    still(s) { s.t = 400; },
+    draw(s, ctx, c) {
+      const cmd = '$ pyinstaller --onefile app.py';
+      font(ctx, c, 10.5, 600); ctx.fillStyle = c.blue; ctx.fillText(cmd.slice(0, Math.floor(s.t / 1.5)), 10, 18);
+      const bx = 116, by = 92, bw = 56, bh = 46;
+      const ease = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
+      // Files fly into the package one after another.
+      this.files.forEach((name, i) => {
+        const k = ease((s.t - 60 - i * 22) / 30);
+        if (k >= 1) return;
+        const x0 = 10, y0 = 34 + i * 30, x1 = bx + 8, y1 = by + 14;
+        const x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k;
+        ctx.globalAlpha = 1 - k * 0.7;
+        ctx.fillStyle = c.surface; ctx.strokeStyle = i < 2 ? c.accent : c.pink; roundRect(ctx, x, y, 64, 20, 4); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = c.text; font(ctx, c, 10); ctx.fillText(name, x + 6, y + 14); ctx.globalAlpha = 1;
+      });
+      // The package
+      const packed = s.t > 175;
+      ctx.fillStyle = c.surface; ctx.strokeStyle = packed ? c.hot : c.border; ctx.lineWidth = 2;
+      roundRect(ctx, bx, by, bw, bh, 4); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(bx, by + 12); ctx.lineTo(bx + bw, by + 12); ctx.moveTo(bx + bw / 2, by); ctx.lineTo(bx + bw / 2, by + 12); ctx.stroke(); ctx.lineWidth = 1;
+      if (packed) { ctx.fillStyle = c.hot; font(ctx, c, 10, 700); ctx.textAlign = 'center'; ctx.fillText('MyApp.exe', bx + bw / 2, by + bh + 16); ctx.textAlign = 'left'; }
+      // Three computers receive it and run it.
+      [46, 96, 146].forEach((y, i) => {
+        const x = 232, start = 200 + i * 30, k = ease((s.t - start) / 34), arrived = s.t >= start + 34;
+        if (s.t > start && !arrived) { ctx.fillStyle = c.hot; dot(ctx, bx + bw + (x - 6 - bx - bw) * k, by + bh / 2 + (y + 8 - by - bh / 2) * k, 4); }
+        ctx.strokeStyle = arrived ? c.accent : c.border; ctx.fillStyle = arrived ? c.accent : c.surface; ctx.lineWidth = 1.5;
+        roundRect(ctx, x, y - 4, 38, 24, 3); ctx.globalAlpha = arrived ? 0.25 : 1; ctx.fill(); ctx.globalAlpha = 1; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x - 5, y + 24); ctx.lineTo(x + 43, y + 24); ctx.stroke(); ctx.lineWidth = 1;
+        if (arrived) { ctx.fillStyle = c.accent; ctx.beginPath(); ctx.moveTo(x + 15, y + 2); ctx.lineTo(x + 15, y + 14); ctx.lineTo(x + 25, y + 8); ctx.closePath(); ctx.fill(); }
+      });
+      if (s.t > 300) { ctx.fillStyle = c.muted; font(ctx, c, 10); ctx.textAlign = 'right'; label(ctx, t('no install needed'), LW - 8, LH - 6); ctx.textAlign = 'left'; }
     },
   };
 

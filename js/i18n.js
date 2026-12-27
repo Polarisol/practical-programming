@@ -377,6 +377,8 @@
     'Understand the code to stay in control': 'הבינו את הקוד כדי להישאר בשליטה',
     'Quick data handling, and linear algebra at the speed of the C language': 'טיפול מהיר בנתונים, ואלגברה לינארית במהירות של שפת C',
     'step {n} of {m}': 'צעד {n} מתוך {m}',
+    'Package your app and share it, so anyone can run it without installing anything': 'ארזו את האפליקציה שלכם ושתפו אותה, כך שכל אחד יוכל להריץ אותה בלי להתקין שום דבר',
+    'no install needed': 'בלי התקנה',
     'Python for-loops': 'לולאות for של Python',
     'NumPy: A @ B': 'NumPy: A @ B',
     '500 × 500 matrix product': 'כפל מטריצות 500 × 500',
