@@ -1401,6 +1401,7 @@
       openLine = null;
       let sections;
       if (root.dataset.view === 'list') {
+        const cheats = cheatLines(asList(topic.cheatsheet), key);
         const rows = [
           ...botLines(asList(topic.bots), key),
           ...videoLines(asList(topic.videos), key),
@@ -1409,11 +1410,13 @@
           ...simLines(simEntries(topic.simulations), key),
           ...fileLines(fileEntries(topic.files), key),
           ...linkLines(asList(topic.links), key),
-          ...cheatLines(asList(topic.cheatsheet), key),
+          ...cheats,
         ];
         sections = rows.length ? [el('div', { class: 'line-list topic-lines' }, ...rows)] : [];
         // A topic with a single item shows it opened.
         if (rows.length === 1 && lineItems.has(rows[0])) lineItems.get(rows[0]).open(true);
+        // The cheat sheet (the last item) opens by itself, without scrolling to it.
+        else if (cheats.length) lineItems.get(cheats[0]).open(true);
       } else {
         sections = [
           botsPanel(asList(topic.bots), topic, key),
