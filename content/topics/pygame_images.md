@@ -1,4 +1,4 @@
-# PyGame - Images
+# Pygame - Images
 
 Shapes are nice, but most games use **pictures**: a background, a spaceship, a ball, a tree. In this item we learn how to load an image, change its size and draw it in the right place, both for the **background** and for the **objects** of the game. Here we use **static** images, pictures that don't change. Animated characters made of many small pictures (sprite sheets) come in a different item.
 
@@ -19,7 +19,7 @@ Put the image files in the **same folder** as your Python file, so that you can 
         self.ufo_image = pygame.image.load("ufo.png")
 ```
 
-`pygame.image.load` reads the file and returns a **Surface**: a picture in memory that PyGame can draw. Notice that `self.screen` is also a Surface: drawing an image means copying one Surface onto another.
+`pygame.image.load` reads the file and returns a **Surface**: a picture in memory that Pygame can draw. Notice that `self.screen` is also a Surface: drawing an image means copying one Surface onto another.
 
 Load every image **once**, in `load_and_initialize_resources`, and save it with `self.`. Never load images in `draw`: that would read the file from the disk 60 times a second.
 
@@ -78,7 +78,7 @@ Often we don't think about an object's corner, but about its **center**: "the UF
         self.ufo_rect = self.ufo_image.get_rect(center=(430, 220))
 ```
 
-`get_rect` returns a rectangle in exactly the image's size (here 100 × 60), and `center=(430, 220)` places that rectangle so that its center is at `(430, 220)`. PyGame calculates the corner by itself: `(380, 190)`.
+`get_rect` returns a rectangle in exactly the image's size (here 100 × 60), and `center=(430, 220)` places that rectangle so that its center is at `(430, 220)`. Pygame calculates the corner by itself: `(380, 190)`.
 
 Then we give `blit` the rectangle instead of a point:
 

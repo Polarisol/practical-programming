@@ -1,18 +1,18 @@
-# PyGame עם PySide
+# Pygame עם PySide
 
-אפליקציית PySide6 יכולה לפתוח משחק PyGame בחלון משלו, למשל מכפתור **Play**. השלד שלנו מוכן לזה: המחלקה `Game` היא פשוט מחלקה, ולכן משתמשים בה כמו בכל מחלקה של חלון אחר.
+אפליקציית PySide6 יכולה לפתוח משחק Pygame בחלון משלו, למשל מכפתור **Play**. השלד שלנו מוכן לזה: המחלקה `Game` היא פשוט מחלקה, ולכן משתמשים בה כמו בכל מחלקה של חלון אחר.
 
 זה עובד כמעט בדיוק כמו פתיחה של חלון PySide שני:
 
-| חלון PySide שני | משחק PyGame |
+| חלון PySide שני | משחק Pygame |
 |---|---|
 | `from about_window import AboutWindow` | `from my_game import Game` |
 | `self.about_window = AboutWindow()` ב-`__init__` | `self.game = Game(self)` ב-`__init__` |
 | `self.about_window.show()` כדי לפתוח אותו | `self.game.run()` כדי לפתוח אותו |
 
-![חלון PySide קטן בשם My App עם כפתור Play. חץ אדום עם הכיתוב self.game.run() יוצא מהכפתור אל חלון PyGame גדול יותר בשם pygame window, ובתוכו כדור כחול](content/images/pygame_pyside.png)
+![חלון PySide קטן בשם My App עם כפתור Play. חץ אדום עם הכיתוב self.game.run() יוצא מהכפתור אל חלון Pygame גדול יותר בשם pygame window, ובתוכו כדור כחול](content/images/pygame_pyside.png)
 
-לחיצה על **Play** פותחת את המשחק בחלון משלו. כאן המשחק הוא הכדור שזז מ**קוד השלד של PyGame**.
+לחיצה על **Play** פותחת את המשחק בחלון משלו. כאן המשחק הוא הכדור שזז מ**קוד השלד של Pygame**.
 
 ## שני הקבצים
 
@@ -45,7 +45,7 @@ class MainWindow(QWidget):
         self.play_button.clicked.connect(self.play_clicked)
 
     def play_clicked(self):
-        self.game.run()                 # opens the PyGame window
+        self.game.run()                 # opens the Pygame window
 
 
 if __name__ == "__main__":

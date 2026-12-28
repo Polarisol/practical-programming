@@ -1,10 +1,10 @@
-# PyGame - Grid Elements
+# Pygame - Grid Elements
 
 Many games and simulations are built on a **grid**: a board of cells in rows and columns. Chess, minesweeper, tic-tac-toe, a maze, a pixel-art editor, and also scientific simulations: heat spreading in a plate, a forest fire, or the Game of Life, where every cell is calculated from its neighbors.
 
 In this item we build a grid of colored squares, each with a thin dark gray frame, and let the player click on a cell to change it. On the way we learn the 4 things every grid needs: how to **keep** it in memory, how to **initialize** it, how to **draw** it, and how to know **which cell was clicked**.
 
-![A PyGame window with a grid of 6 rows and 8 columns of squares, each in a different random color with a thin dark gray frame. One cell, the one that was clicked last, has a thick white frame](content/images/pygame_grid_example.png)
+![A Pygame window with a grid of 6 rows and 8 columns of squares, each in a different random color with a thin dark gray frame. One cell, the one that was clicked last, has a thick white frame](content/images/pygame_grid_example.png)
 
 ## Keeping the Grid: A List of Lists
 
@@ -135,7 +135,7 @@ In other games, the reaction could be to put an `"X"` in the cell, open a minesw
 
 ## Updating the Grid by Itself
 
-Clicks are not the only way a grid changes. In a simulation, the cells change **by themselves**, in `calculations`. For example, with a `general_counter` (like in **PyGame - Sprites**), one random cell changes its color every half a second:
+Clicks are not the only way a grid changes. In a simulation, the cells change **by themselves**, in `calculations`. For example, with a `general_counter` (like in **Pygame - Sprites**), one random cell changes its color every half a second:
 
 ```python
         self.general_counter += 1
