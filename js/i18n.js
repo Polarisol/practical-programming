@@ -110,6 +110,8 @@
     // Items on a topic page
     'Bot': 'בוט',
     'Text': 'טקסט',
+    'Cheat': 'שליף',
+    'Cheat sheet': 'שליף',
     'Video': 'סרטון',
     'Quiz': 'בוחן',
     'Sim': 'הדמיה',

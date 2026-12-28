@@ -629,12 +629,12 @@
 
   const loadingText = () => el('p', { class: 'muted', text: t('Loading…') });
 
-  function materialPanel(files, key) {
+  function materialPanel(files, key, type = 'text') {
     if (!files.length) return null;
     const body = el('div');
     for (const file of files) {
       const article = el('article', { class: 'prose material' }, loadingText());
-      const views = viewCounter(key('text', file));
+      const views = viewCounter(key(type, file));
       body.append(article);
       const fill = () => loadMaterial(file)
         .then((text) => article.replaceChildren(...renderMarkdown(text)))
@@ -646,7 +646,7 @@
       fill();
       hitWhenSeen(article, views);
     }
-    return panel(t('Written material'), body);
+    return panel(type === 'cheat' ? t('Cheat sheet') : t('Written material'), body);
   }
 
   // ---------- Quizzes ----------
@@ -1091,7 +1091,7 @@
   let lineCount = 0;
   const lineItems = new WeakMap(); // line node -> its open/close handle
 
-  const LINE_TYPES = { bot: 'Bot', text: 'Text', video: 'Video', quiz: 'Quiz', sim: 'Sim', file: 'File', link: 'Link', lesson: 'Lesson' };
+  const LINE_TYPES = { cheat: 'Cheat', bot: 'Bot', text: 'Text', video: 'Video', quiz: 'Quiz', sim: 'Sim', file: 'File', link: 'Link', lesson: 'Lesson' };
 
   // Every line starts with a coloured type tag: Bot / Text / Video / Quiz / Sim / File / Link.
   function lineParts(type, label, sub, end, icon, views) {
@@ -1166,9 +1166,10 @@
     return rows;
   }
 
-  function materialLines(files, key) {
+  function materialLines(files, key, type = 'text') {
     const rows = files.map((file) => {
-      const { node, item } = expandableLine('text', t('Written material'), { views: viewCounter(key('text', file)) });
+      const fallback = type === 'cheat' ? t('Cheat sheet') : t('Written material');
+      const { node, item } = expandableLine(type, fallback, { views: viewCounter(key(type, file)) });
       item.body.classList.add('prose');
       const fill = () => loadMaterial(file)
         .then((text) => {
@@ -1191,6 +1192,9 @@
     });
     return rows;
   }
+
+  // A unit's cheat sheet: written material of its own type, shown first.
+  const cheatLines = (files, key) => materialLines(files, key, 'cheat');
 
   // The quiz is built once, so answers survive closing and reopening the line.
   function quizLines(quizzes, key) {
@@ -1397,7 +1401,9 @@
       openLine = null;
       let sections;
       if (root.dataset.view === 'list') {
+        const cheats = cheatLines(asList(topic.cheatsheet), key);
         const rows = [
+          ...cheats,
           ...botLines(asList(topic.bots), key),
           ...videoLines(asList(topic.videos), key),
           ...materialLines(asList(topic.material), key),
@@ -1409,8 +1415,11 @@
         sections = rows.length ? [el('div', { class: 'line-list topic-lines' }, ...rows)] : [];
         // A topic with a single item shows it opened.
         if (rows.length === 1 && lineItems.has(rows[0])) lineItems.get(rows[0]).open(true);
+        // The cheat sheet opens by itself when the unit is opened.
+        else if (cheats.length) lineItems.get(cheats[0]).open(true);
       } else {
         sections = [
+          materialPanel(asList(topic.cheatsheet), key, 'cheat'),
           botsPanel(asList(topic.bots), topic, key),
           videosPanel(asList(topic.videos), key),
           materialPanel(asList(topic.material), key),
@@ -1462,6 +1471,10 @@
     let incomplete = false;
     const load = (file) => loadMaterial(file).catch(() => { incomplete = true; return ''; });
     for (const topic of topics) {
+      for (const file of asList(topic.cheatsheet)) {
+        const md = await load(file);
+        add(topic, 'cheat', file, firstHeading(md) || t('Cheat sheet'), plainText(md));
+      }
       for (const b of asList(topic.bots)) if (safeUrl(b.url)) add(topic, 'bot', b, pick(b, 'label') || t('Practice bot'), pick(b, 'description') || '');
       asList(topic.videos).filter((v) => youtubeId(v)).forEach((v, i) => {
         add(topic, 'video', v, pick(v, 'title') || t('Video {n}', { n: i + 1 }));
@@ -1516,7 +1529,7 @@
     return `${start ? '…' : ''}${text.slice(start, end).trim()}${end < text.length ? '…' : ''}`;
   }
 
-  const LINE_BUILDERS = { bot: botLines, video: videoLines, text: materialLines, quiz: quizLines, sim: simLines, file: fileLines, link: linkLines };
+  const LINE_BUILDERS = { cheat: cheatLines, bot: botLines, video: videoLines, text: materialLines, quiz: quizLines, sim: simLines, file: fileLines, link: linkLines };
 
   // The item's usual line, plus the topic it comes from and (in a search) a piece of the matching text.
   function resultLine(item, words) {
@@ -1598,6 +1611,7 @@
   function unitItems(topic) {
     const of = (type, list) => list.map((src) => ({ topic, type, src }));
     return [
+      ...of('cheat', asList(topic.cheatsheet)),
       ...of('bot', asList(topic.bots).filter((b) => safeUrl(b.url))),
       ...of('video', asList(topic.videos).filter((v) => youtubeId(v))),
       ...of('text', asList(topic.material)),
