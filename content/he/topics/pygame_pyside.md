@@ -10,6 +10,10 @@
 | `self.about_window = AboutWindow()` ב-`__init__` | `self.game = Game(self)` ב-`__init__` |
 | `self.about_window.show()` כדי לפתוח אותו | `self.game.run()` כדי לפתוח אותו |
 
+![חלון PySide קטן בשם My App עם כפתור Play. חץ אדום עם הכיתוב self.game.run() יוצא מהכפתור אל חלון PyGame גדול יותר בשם pygame window, ובתוכו כדור כחול](content/images/pygame_pyside.png)
+
+לחיצה על **Play** פותחת את המשחק בחלון משלו. כאן המשחק הוא הכדור שזז מ**קוד השלד של PyGame**.
+
 ## שני הקבצים
 
 שימו את שני הקבצים באותה תיקייה:

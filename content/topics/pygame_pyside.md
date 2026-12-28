@@ -10,6 +10,10 @@ It works almost exactly like opening a second PySide window:
 | `self.about_window = AboutWindow()` in `__init__` | `self.game = Game(self)` in `__init__` |
 | `self.about_window.show()` to open it | `self.game.run()` to open it |
 
+![A small PySide window called My App with a Play button. A red arrow labeled self.game.run() goes from the button to a bigger PyGame window called pygame window, with a blue ball in it](content/images/pygame_pyside.png)
+
+Clicking **Play** opens the game in its own window. Here the game is the moving ball from **The PyGame Skeleton Code**.
+
 ## The Two Files
 
 Put both files in the same folder:
