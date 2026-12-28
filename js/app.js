@@ -1193,7 +1193,7 @@
     return rows;
   }
 
-  // A unit's cheat sheet: written material of its own type, shown first.
+  // A unit's cheat sheet: written material of its own type, shown last.
   const cheatLines = (files, key) => materialLines(files, key, 'cheat');
 
   // The quiz is built once, so answers survive closing and reopening the line.
@@ -1401,9 +1401,7 @@
       openLine = null;
       let sections;
       if (root.dataset.view === 'list') {
-        const cheats = cheatLines(asList(topic.cheatsheet), key);
         const rows = [
-          ...cheats,
           ...botLines(asList(topic.bots), key),
           ...videoLines(asList(topic.videos), key),
           ...materialLines(asList(topic.material), key),
@@ -1411,15 +1409,13 @@
           ...simLines(simEntries(topic.simulations), key),
           ...fileLines(fileEntries(topic.files), key),
           ...linkLines(asList(topic.links), key),
+          ...cheatLines(asList(topic.cheatsheet), key),
         ];
         sections = rows.length ? [el('div', { class: 'line-list topic-lines' }, ...rows)] : [];
         // A topic with a single item shows it opened.
         if (rows.length === 1 && lineItems.has(rows[0])) lineItems.get(rows[0]).open(true);
-        // The cheat sheet opens by itself when the unit is opened.
-        else if (cheats.length) lineItems.get(cheats[0]).open(true);
       } else {
         sections = [
-          materialPanel(asList(topic.cheatsheet), key, 'cheat'),
           botsPanel(asList(topic.bots), topic, key),
           videosPanel(asList(topic.videos), key),
           materialPanel(asList(topic.material), key),
@@ -1427,6 +1423,7 @@
           simPanel(simEntries(topic.simulations), key),
           filesPanel(fileEntries(topic.files), key),
           linksPanel(asList(topic.links), key),
+          materialPanel(asList(topic.cheatsheet), key, 'cheat'),
         ];
       }
       body.replaceChildren(...sections.filter(Boolean));
@@ -1471,10 +1468,6 @@
     let incomplete = false;
     const load = (file) => loadMaterial(file).catch(() => { incomplete = true; return ''; });
     for (const topic of topics) {
-      for (const file of asList(topic.cheatsheet)) {
-        const md = await load(file);
-        add(topic, 'cheat', file, firstHeading(md) || t('Cheat sheet'), plainText(md));
-      }
       for (const b of asList(topic.bots)) if (safeUrl(b.url)) add(topic, 'bot', b, pick(b, 'label') || t('Practice bot'), pick(b, 'description') || '');
       asList(topic.videos).filter((v) => youtubeId(v)).forEach((v, i) => {
         add(topic, 'video', v, pick(v, 'title') || t('Video {n}', { n: i + 1 }));
@@ -1492,6 +1485,10 @@
       for (const l of asList(topic.links)) {
         const url = safeUrl(l.url);
         if (url) add(topic, 'link', l, pick(l, 'label') || url.hostname);
+      }
+      for (const file of asList(topic.cheatsheet)) {
+        const md = await load(file);
+        add(topic, 'cheat', file, firstHeading(md) || t('Cheat sheet'), plainText(md));
       }
     }
     items.incomplete = incomplete;
@@ -1611,7 +1608,6 @@
   function unitItems(topic) {
     const of = (type, list) => list.map((src) => ({ topic, type, src }));
     return [
-      ...of('cheat', asList(topic.cheatsheet)),
       ...of('bot', asList(topic.bots).filter((b) => safeUrl(b.url))),
       ...of('video', asList(topic.videos).filter((v) => youtubeId(v))),
       ...of('text', asList(topic.material)),
@@ -1619,6 +1615,7 @@
       ...of('sim', simEntries(topic.simulations)),
       ...of('file', fileEntries(topic.files)),
       ...of('link', asList(topic.links).filter((l) => safeUrl(l.url))),
+      ...of('cheat', asList(topic.cheatsheet)),
     ];
   }
 
