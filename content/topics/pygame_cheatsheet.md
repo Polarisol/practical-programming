@@ -116,6 +116,25 @@ self.bg_image = pygame.transform.scale(pygame.image.load("bg.png"), self.window_
 self.screen.blit(self.bg_image, (0, 0))
 ```
 
+## Text
+
+**Make a font** (once, in `load_and_initialize_resources`)
+```python
+pygame.font.init()                          # first, before any font
+self.font = pygame.font.Font(None, 36)
+```
+
+**Write text** (in `draw`)
+```python
+text = self.font.render(f"Score: {self.score}", True, (0, 0, 0))
+self.screen.blit(text, (10, 10))
+```
+
+**Centered text**
+```python
+self.screen.blit(text, text.get_rect(center=(300, 200)))
+```
+
 ## Sounds (in `load_and_initialize_resources`)
 
 **Start the mixer** (first!)
