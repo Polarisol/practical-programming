@@ -1,18 +1,18 @@
-# PyGame with PySide
+# Pygame with PySide
 
-A PySide6 app can open a PyGame game in its own window, for example from a **Play** button. Our skeleton is ready for this: the `Game` class is just a class, so we use it like any other window class.
+A PySide6 app can open a Pygame game in its own window, for example from a **Play** button. Our skeleton is ready for this: the `Game` class is just a class, so we use it like any other window class.
 
 It works almost exactly like opening a second PySide window:
 
-| A second PySide window | A PyGame game |
+| A second PySide window | A Pygame game |
 |---|---|
 | `from about_window import AboutWindow` | `from my_game import Game` |
 | `self.about_window = AboutWindow()` in `__init__` | `self.game = Game(self)` in `__init__` |
 | `self.about_window.show()` to open it | `self.game.run()` to open it |
 
-![A small PySide window called My App with a Play button. A red arrow labeled self.game.run() goes from the button to a bigger PyGame window called pygame window, with a blue ball in it](content/images/pygame_pyside.png)
+![A small PySide window called My App with a Play button. A red arrow labeled self.game.run() goes from the button to a bigger Pygame window called pygame window, with a blue ball in it](content/images/pygame_pyside.png)
 
-Clicking **Play** opens the game in its own window. Here the game is the moving ball from **The PyGame Skeleton Code**.
+Clicking **Play** opens the game in its own window. Here the game is the moving ball from **The Pygame Skeleton Code**.
 
 ## The Two Files
 
@@ -45,7 +45,7 @@ class MainWindow(QWidget):
         self.play_button.clicked.connect(self.play_clicked)
 
     def play_clicked(self):
-        self.game.run()                 # opens the PyGame window
+        self.game.run()                 # opens the Pygame window
 
 
 if __name__ == "__main__":

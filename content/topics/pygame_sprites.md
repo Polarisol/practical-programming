@@ -1,4 +1,4 @@
-# PyGame - Sprites
+# Pygame - Sprites
 
 So far our images were **static**: a UFO always looks the same. But a coin that spins, a character that walks or a flag that waves need **animation**. Just like in a flip book, an animation is a series of pictures, called **frames**, shown one after the other, fast.
 
@@ -96,7 +96,7 @@ To find the part, we calculate where the frame starts in the sheet:
 The three arguments of `blit`:
 
 1. `self.coins_image` - **what** to draw from: the whole sheet.
-2. `(300, 200)` - **where** to draw on the screen: the top left corner, as always. A `Rect` works here too, exactly as in the **PyGame - Images** item.
+2. `(300, 200)` - **where** to draw on the screen: the top left corner, as always. A `Rect` works here too, exactly as in the **Pygame - Images** item.
 3. `(x, y, self.FRAME_WIDTH, self.FRAME_HEIGHT)` - **which part** of the sheet to take.
 
 Since `calculations` changes `coin_frame` every few loops, `x` changes too, and each time a different frame is drawn in the same place. That's the animation.

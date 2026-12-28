@@ -1,6 +1,6 @@
-# PyGame - Drawing Basic Shapes
+# Pygame - Drawing Basic Shapes
 
-Before we draw anything, we need to know how to tell PyGame **where** to draw it and **how big** it should be. In this item we learn how positions work in the window, and then how to draw the two shapes we'll use the most: rectangles and circles.
+Before we draw anything, we need to know how to tell Pygame **where** to draw it and **how big** it should be. In this item we learn how positions work in the window, and then how to draw the two shapes we'll use the most: rectangles and circles.
 
 All the drawing code goes in the `draw` method of the skeleton, between `fill` and `flip`, and draws on `self.screen`.
 
@@ -8,13 +8,13 @@ All the drawing code goes in the `draw` method of the skeleton, between `fill` a
 
 Every point in the window has two numbers, `(x, y)`, measured in **pixels**:
 
-![A PyGame window of 600 by 400 pixels with a light grid every 100 pixels. The point (0, 0) is marked in the top left corner. An arrow along the top edge points right and says x grows to the right. An arrow along the left edge points down and says y grows down. The other corners are (600, 0) at the top right, (0, 400) at the bottom left and (600, 400) at the bottom right. A blue point is marked at (450, 100): 450 pixels from the left edge and 100 pixels down from the top edge](content/images/pygame_coordinates.svg)
+![A Pygame window of 600 by 400 pixels with a light grid every 100 pixels. The point (0, 0) is marked in the top left corner. An arrow along the top edge points right and says x grows to the right. An arrow along the left edge points down and says y grows down. The other corners are (600, 0) at the top right, (0, 400) at the bottom left and (600, 400) at the bottom right. A blue point is marked at (450, 100): 450 pixels from the left edge and 100 pixels down from the top edge](content/images/pygame_coordinates.svg)
 
 * `(0, 0)` is the **top left** corner of the window.
 * `x` is the distance from the **left** edge. It grows to the right.
 * `y` is the distance from the **top** edge. It grows **down**.
 
-> **Careful:** this is **not** like the graphs in math, where `y` grows up. In PyGame, a bigger `y` means **lower** on the screen. So to make something go up, you **subtract** from its `y`.
+> **Careful:** this is **not** like the graphs in math, where `y` grows up. In Pygame, a bigger `y` means **lower** on the screen. So to make something go up, you **subtract** from its `y`.
 
 In a 600 × 400 window, `x` goes from 0 to 599 and `y` from 0 to 399. The center of the window is `(300, 200)`. A point outside these numbers, like `(-50, 100)` or `(700, 100)`, is simply not seen. That's not an error, which is useful for things that fly in from outside the window.
 
@@ -38,7 +38,7 @@ It's a good idea to keep the colors you use in variables, e.g. `self.BLUE = (50,
 
 The most important thing to remember: a **rectangle** and a **circle** are placed in **different** ways.
 
-![Two shapes in a PyGame window. A blue rectangle: its top left corner is marked at (x, y) = (100, 80), an arrow along its bottom shows width = 200, and an arrow along its side shows height = 120. Below: pygame.draw.rect(screen, color, (100, 80, 200, 120)). A green circle: its center is marked at (450, 150), and an arrow from the center to the edge shows radius = 80. A dashed square around the circle says that the circle is not placed by its corner. Below: pygame.draw.circle(screen, color, (450, 150), 80)](content/images/pygame_rect_circle.svg)
+![Two shapes in a Pygame window. A blue rectangle: its top left corner is marked at (x, y) = (100, 80), an arrow along its bottom shows width = 200, and an arrow along its side shows height = 120. Below: pygame.draw.rect(screen, color, (100, 80, 200, 120)). A green circle: its center is marked at (450, 150), and an arrow from the center to the edge shows radius = 80. A dashed square around the circle says that the circle is not placed by its corner. Below: pygame.draw.circle(screen, color, (450, 150), 80)](content/images/pygame_rect_circle.svg)
 
 | Shape | Its position is | Its size is |
 |---|---|---|
@@ -87,7 +87,7 @@ Both functions have one more optional number, `width`: the thickness of the line
 
 A rectangle can also get `border_radius` for rounded corners.
 
-![Six shapes drawn by PyGame on a white window. Top row: a filled blue rectangle, a blue rectangle outline and a filled blue rectangle with rounded corners. Bottom row: a filled orange circle, an orange circle outline and a red and white target made of three circles drawn one on top of the other](content/images/pygame_shapes_demo.png)
+![Six shapes drawn by Pygame on a white window. Top row: a filled blue rectangle, a blue rectangle outline and a filled blue rectangle with rounded corners. Bottom row: a filled orange circle, an orange circle outline and a red and white target made of three circles drawn one on top of the other](content/images/pygame_shapes_demo.png)
 
 This is the code that drew the picture above (it's inside `draw`):
 

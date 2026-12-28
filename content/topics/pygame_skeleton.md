@@ -1,8 +1,8 @@
-# The PyGame Skeleton Code
+# The Pygame Skeleton Code
 
-Every PyGame game does the same few things: it opens a window, and then, again and again, many times every second, it checks what the player did, updates the game and draws a new picture. To save you from writing this from scratch every time, you get a **skeleton**: a ready class called `Game` with an empty place for each of these jobs. You only fill in the empty places.
+Every Pygame game does the same few things: it opens a window, and then, again and again, many times every second, it checks what the player did, updates the game and draws a new picture. To save you from writing this from scratch every time, you get a **skeleton**: a ready class called `Game` with an empty place for each of these jobs. You only fill in the empty places.
 
-Download the skeleton from the **Files** section of this unit. Before you start, install PyGame:
+Download the skeleton from the **Files** section of this unit. Before you start, install Pygame:
 
 ```bash
 pip install pygame
@@ -10,7 +10,7 @@ pip install pygame
 
 ## The Big Picture: The Game Loop
 
-![The structure of the PyGame skeleton. __init__ initializes the variables and calls load_and_initialize_resources, which loads sounds, images and so on. Then run creates the window, starts the game and starts the game loop while keeping track of the time. The loop goes again and again through handle_events, which reacts to keyboard and mouse events, calculations, which changes the variables according to the desired logic, and draw, which draws the background and objects using the variables, and then back to handle_events](content/images/pygame_skeleton_structure.png)
+![The structure of the Pygame skeleton. __init__ initializes the variables and calls load_and_initialize_resources, which loads sounds, images and so on. Then run creates the window, starts the game and starts the game loop while keeping track of the time. The loop goes again and again through handle_events, which reacts to keyboard and mouse events, calculations, which changes the variables according to the desired logic, and draw, which draws the background and objects using the variables, and then back to handle_events](content/images/pygame_skeleton_structure.png)
 
 The diagram shows the whole skeleton. The top part runs **once**, when the game is created: `__init__` sets up the game's variables and calls `load_and_initialize_resources` to load images and sounds. Then `run` opens the window and starts the **game loop**, the colored boxes, which goes around and around until the game ends.
 
@@ -76,7 +76,7 @@ In the marked place you create **all the variables of the game**: the player's p
 
 Load files **once**, here, and not in `draw`. Loading a file 60 times a second makes the game very slow.
 
-> **Note:** this method runs before `pygame.init()` (which is called in `run`). Loading images with `pygame.image.load` works here. Fonts (`pygame.font`) and `.convert()` on an image need PyGame to be started first, so they will give an error here. Sounds need `pygame.mixer.init()` before them (see **PyGame - Music and Sounds**).
+> **Note:** this method runs before `pygame.init()` (which is called in `run`). Loading images with `pygame.image.load` works here. Fonts (`pygame.font`) and `.convert()` on an image need Pygame to be started first, so they will give an error here. Sounds need `pygame.mixer.init()` before them (see **Pygame - Music and Sounds**).
 
 ## `handle_events`: What Did the Player Do?
 
@@ -112,7 +112,7 @@ So events are good for actions that should happen **once per press**: jump, shoo
                 self.x, self.y = event.pos                # where it was clicked
 ```
 
-The skeleton already handles one event for you: `pygame.QUIT`, which happens when the player closes the window. It stops PyGame and ends the game.
+The skeleton already handles one event for you: `pygame.QUIT`, which happens when the player closes the window. It stops Pygame and ends the game.
 
 Useful events:
 
@@ -247,7 +247,7 @@ Every frame is drawn **from the beginning**:
         # ---------------------------------------------------------------
 ```
 
-* `pygame.init()` starts PyGame.
+* `pygame.init()` starts Pygame.
 * `set_mode` opens the window and returns `self.screen`, the surface we draw on.
 * `self.clock.tick(self.FPS)` waits just enough to keep 60 frames a second, and returns how many **milliseconds** passed since the last frame. Dividing by 1000 gives seconds.
 * `handle_events` returns `False` when the window was closed, and then `break` leaves the loop.

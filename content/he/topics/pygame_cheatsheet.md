@@ -1,8 +1,8 @@
-# שליף PyGame
+# שליף Pygame
 
 ## התחלה
 
-**התקנת PyGame**
+**התקנת Pygame**
 ```bash
 pip install pygame
 ```
@@ -180,7 +180,7 @@ if 0 <= row < self.ROWS and 0 <= col < self.COLS:
     self.grid[row][col] = self.RED
 ```
 
-## PyGame בתוך אפליקציית PySide
+## Pygame בתוך אפליקציית PySide
 
 **פתיחת המשחק מחלון PySide**
 ```python

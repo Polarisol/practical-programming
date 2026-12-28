@@ -1,8 +1,8 @@
-# PyGame Cheat Sheet
+# Pygame Cheat Sheet
 
 ## Start
 
-**Install PyGame**
+**Install Pygame**
 ```bash
 pip install pygame
 ```
@@ -180,7 +180,7 @@ if 0 <= row < self.ROWS and 0 <= col < self.COLS:
     self.grid[row][col] = self.RED
 ```
 
-## PyGame Inside a PySide App
+## Pygame Inside a PySide App
 
 **Open the game from a PySide window**
 ```python
