@@ -18,6 +18,7 @@
   --type-file: 92, 98, 106;
   --type-quiz: 180, 100, 0;
   --type-sim: 190, 24, 120;
+  --type-cheat: 250, 204, 21;   /* Cheat: a solid highlighter tag */
   --ok: 21, 128, 61;          /* quiz: right / wrong answers */
   --bad: 190, 40, 40;
   --explain: 109, 40, 217;    /* quiz: explanation under a question */
@@ -46,6 +47,7 @@
   --type-file: 170, 178, 188;
   --type-quiz: 251, 191, 36;
   --type-sim: 244, 114, 182;
+  --type-cheat: 250, 204, 21;
   --ok: 74, 222, 128;
   --bad: 252, 129, 129;
   --explain: 196, 181, 253;
@@ -72,6 +74,7 @@
   --type-file: 88, 110, 117;
   --type-quiz: 160, 115, 0;
   --type-sim: 211, 54, 130;
+  --type-cheat: 234, 179, 8;
   --ok: 107, 124, 0;
   --bad: 210, 45, 42;
   --explain: 98, 103, 186;
@@ -96,6 +99,7 @@
   --type-file: 110, 106, 138;
   --type-quiz: 176, 112, 20;
   --type-sim: 215, 130, 126;
+  --type-cheat: 234, 179, 8;
   --ok: 40, 105, 131;
   --bad: 180, 99, 122;
   --explain: 121, 99, 148;
@@ -120,6 +124,7 @@
   --type-file: 176, 185, 201;
   --type-quiz: 235, 203, 139;
   --type-sim: 208, 135, 112;
+  --type-cheat: 235, 203, 139;
   --ok: 163, 190, 140;
   --bad: 222, 128, 137;
   --explain: 200, 160, 195;
@@ -145,6 +150,7 @@
   --type-file: 166, 174, 208;
   --type-quiz: 241, 250, 140;
   --type-sim: 255, 184, 108;
+  --type-cheat: 241, 250, 140;
   --ok: 80, 250, 123;
   --bad: 255, 85, 85;
   --explain: 189, 147, 249;
@@ -170,6 +176,7 @@
   --type-file: 168, 153, 132;
   --type-quiz: 254, 128, 25;
   --type-sim: 142, 192, 124;
+  --type-cheat: 250, 189, 47;
   --ok: 184, 187, 38;
   --bad: 251, 73, 52;
   --explain: 211, 134, 155;
@@ -196,6 +203,7 @@
   --type-file: 31, 179, 31;
   --type-quiz: 204, 255, 204;
   --type-sim: 128, 255, 128;
+  --type-cheat: 204, 255, 102;
   --ok: 102, 255, 102;
   --bad: 255, 51, 51;          /* the one non-green colour: wrong quiz answers */
   --explain: 153, 255, 153;
@@ -225,6 +233,7 @@
   --type-file: 36, 36, 36;
   --type-quiz: 36, 36, 36;
   --type-sim: 36, 36, 36;
+  --type-cheat: 36, 36, 36;
   --ok: 36, 36, 36;
   --bad: 180, 0, 0;            /* the one non-black colour: wrong quiz answers */
   --explain: 36, 36, 36;
@@ -941,7 +950,9 @@ a { color: var(--accent); }
 .line[data-type="sim"] { --t: var(--type-sim); }
 .line[data-type="file"] { --t: var(--type-file); }
 .line[data-type="lesson"] { --t: var(--glyph); }
-.line[data-type="cheat"] { --t: var(--glyph); }
+.line[data-type="cheat"] { --t: var(--type-cheat); }
+.line[data-type="cheat"] .line-type { background: rgb(var(--t)); border-color: rgb(var(--t)); color: #1f1f1f; }
+:root[data-theme="mono"] .line[data-type="cheat"] .line-type { color: #ffffff; }
 .line:hover { background: rgba(var(--t, var(--glyph)), 0.07); }
 
 .line-type {
