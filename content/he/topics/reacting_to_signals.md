@@ -12,7 +12,7 @@
 
 3. שינוי ערך בתיבת מספר (`valueChanged`)
 
-```
+```python
 from PySide6.QtWidgets import QApplication, QWidget, QPushButton, QLineEdit, QSpinBox, QLabel
 
 def on_button_clicked():
@@ -73,7 +73,7 @@ app.exec()
 
 * **המנגנון:**
 
-  ```
+  ```python
   action_button.clicked.connect(on_button_clicked)
   ```
 
@@ -87,7 +87,7 @@ app.exec()
 
 * **ארגומנט אוטומטי:** שולח את מחרוזת הטקסט המעודכנת ישירות לפונקציה המחוברת:
 
-  ```
+  ```python
   def on_text_changed(text):
       preview_label.setText(f"Typing: {text}")
   ```
@@ -102,7 +102,7 @@ app.exec()
 
 * **ארגומנט אוטומטי:** שולח את הערך השלם החדש ישירות לפונקציית הסלוט:
 
-  ```
+  ```python
   def on_number_changed(val):
       square_label.setText(f"Square: {val * val}")
   ```

@@ -470,6 +470,17 @@
     code.parentElement.replaceWith(box);
   }
 
+  // Code blocks get colours (syntax highlighting) from highlight.js, for any
+  // fenced block whose language it knows: ```python, ```sql, ```bash, ```css ...
+  // A block with no language, or ```text, stays plain.
+  function highlightCode(root) {
+    if (!window.hljs) return;
+    root.querySelectorAll('pre > code[class*="language-"]').forEach((code) => {
+      const name = (code.className.match(/language-(\S+)/) || [])[1];
+      if (name && name !== 'text' && window.hljs.getLanguage(name)) window.hljs.highlightElement(code);
+    });
+  }
+
   // In Hebrew, a run of English, numbers or symbols (a list like [2, 4, 6] or printed
   // output like 0 2 4) is kept left to right, so its first item stays on the left.
   const HEBREW = /[\u0590-\u05FF]/;
@@ -533,6 +544,7 @@
         }
       });
       div.querySelectorAll('pre > code.language-math').forEach(mathBlock);
+      highlightCode(div);
       div.querySelectorAll('pre').forEach(addCopyButton);
       // On the Hebrew site, a quote with no Hebrew in it (e.g. an English prompt) reads left to right.
       if (lang === 'he') {
@@ -586,6 +598,19 @@
     return mathReady;
   }
 
+  // highlight.js (kept in js/vendor/) is only fetched for material that has code blocks.
+  let highlightReady = null;
+  function loadHighlighter() {
+    if (!highlightReady) {
+      highlightReady = new Promise((resolve) => {
+        const script = el('script', { src: 'js/vendor/highlight.min.js' });
+        script.onload = script.onerror = resolve;
+        document.head.append(script);
+      });
+    }
+    return highlightReady;
+  }
+
   const fetchText = (path) => fetchRetrying(`${CONTENT}${path}`, { cache: 'no-cache' }).then((res) => {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return res.text();
@@ -608,6 +633,7 @@
         loadMarkdownLibs(),
       ]).then(async ([text]) => {
         if (/^```math\s*$/m.test(text)) await loadMathLibs();
+        if (/^\s*```(?!math\s*$)\w/m.test(text)) await loadHighlighter();
         return text;
       });
       // Don't keep a failure, so trying again really loads the file again.

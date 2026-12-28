@@ -35,7 +35,7 @@ All content lives in `content/`. You never need to edit the HTML or JavaScript.
 | `files`    | List of `{ "label": "...", "file": "files/my-code.zip" }` for files students download. Put the file in `content/files/`. A bare path or a list of paths works too, and then the file name is the label |
 | `links`    | List of `{ "label": "...", "url": "https://..." }`. A file in `assets/` works too, e.g. `"assets/worksheet.pdf"` |
 
-3. Write your notes in `content/topics/<something>.md` using Markdown: `# Heading`, `**bold**`, `- lists`, tables and code blocks. Put images in `assets/` and reference them as `![description](assets/picture.png)`.
+3. Write your notes in `content/topics/<something>.md` using Markdown: `# Heading`, `**bold**`, `- lists`, tables and code blocks. Put images in `assets/` and reference them as `![description](assets/picture.png)`. Start each code block with its language (```` ```python ````, ```` ```sql ````, ```` ```bash ````, ```` ```css ````, ...) and the site colours it automatically; a block with no language, or ```` ```text ````, stays plain.
 
 Any field can be left out, and its section won't appear on the page.
 

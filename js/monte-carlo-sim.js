@@ -35,6 +35,12 @@
     return node;
   }
 
+  // Python code in colour, when the site has loaded highlight.js (see app.js).
+  function highlighted(code) {
+    if (window.hljs) window.hljs.highlightElement(code);
+    return code;
+  }
+
   // Numbers and formulas read left to right, also on the Hebrew site.
   const math = (text, cls = '') => el('bdi', { dir: 'ltr', class: `mc-math ${cls}`.trim(), text });
 
@@ -120,7 +126,7 @@
       el('p', { class: 'muted mc-note', text: t('Notice: 10 times more darts makes the error only about 3 times smaller (√10 ≈ 3.16). That is why the estimate seems to get stuck after 100,000 darts, usually about 0.005 away from π. It is not a flaw in the random numbers: the error keeps shrinking, just very slowly, and each extra correct digit costs about 100 times more darts. That is why Monte Carlo needs so many tries, and why it needs a computer.') }),
       spec.code ? el('details', { class: 'mc-code' },
         el('summary', { text: t('The same idea in Python') }),
-        el('pre', { dir: 'ltr' }, el('code', { text: spec.code }))) : null,
+        el('pre', { dir: 'ltr' }, highlighted(el('code', { class: 'language-python', text: spec.code })))) : null,
     );
 
     // ---------- From the plane to the board's pixels ----------

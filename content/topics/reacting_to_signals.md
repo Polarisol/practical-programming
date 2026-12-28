@@ -12,7 +12,7 @@ The program below demonstrates how to react to three common widget events in one
 
 3. Adjusting a number box (`valueChanged`)
 
-```
+```python
 from PySide6.QtWidgets import QApplication, QWidget, QPushButton, QLineEdit, QSpinBox, QLabel
 
 def on_button_clicked():
@@ -73,7 +73,7 @@ app.exec()
 
 * **Mechanism:**
 
-  ```
+  ```python
   action_button.clicked.connect(on_button_clicked)
   ```
 
@@ -87,7 +87,7 @@ app.exec()
 
 * **Automatic Argument:** Sends the updated text string directly to the connected function:
 
-  ```
+  ```python
   def on_text_changed(text):
       preview_label.setText(f"Typing: {text}")
   ```
@@ -102,7 +102,7 @@ app.exec()
 
 * **Automatic Argument:** Sends the new integer value directly into the slot function:
 
-  ```
+  ```python
   def on_number_changed(val):
       square_label.setText(f"Square: {val * val}")
   ```
