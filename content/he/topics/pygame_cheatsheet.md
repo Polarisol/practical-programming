@@ -179,3 +179,13 @@ row = (mouse_y - self.GRID_Y) // self.CELL_SIZE
 if 0 <= row < self.ROWS and 0 <= col < self.COLS:
     self.grid[row][col] = self.RED
 ```
+
+## PyGame בתוך אפליקציית PySide
+
+**פתיחת המשחק מחלון PySide**
+```python
+from my_game import Game              # my_game.py = your game file
+
+self.game = Game(self)                # in the window's __init__
+self.game.run()                       # instead of show(), e.g. in a button's method
+```
