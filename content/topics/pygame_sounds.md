@@ -1,4 +1,4 @@
-# Pygame - Music and Sounds
+# Music and Sounds
 
 A game without sound feels empty. A short "boing" when a ball hits the floor or a beep when the player jumps tells the player that something happened, even when they don't look. Background music sets the mood. Pygame plays both with its **mixer** module, `pygame.mixer`.
 

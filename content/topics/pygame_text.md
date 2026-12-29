@@ -1,9 +1,9 @@
-# Pygame - Drawing Text
+# Drawing Text
 
 Games and simulations show a lot of text: a score, a timer, the speed of a car, "Game Over". Pygame has no "write text here" command. Instead it works in two steps:
 
 1. **Render** the text: Pygame turns the text into a small image (a `Surface`).
-2. **Blit** that image onto the screen, exactly like any other image (see **Pygame - Images**).
+2. **Blit** that image onto the screen, exactly like any other image (see **Images**).
 
 So everything you learned about positioning images also works for text.
 

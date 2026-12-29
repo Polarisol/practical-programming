@@ -1,4 +1,4 @@
-# Pygame - Reacting to Events and State
+# Reacting to Events and State
 
 A game must react to the player: to the keyboard and to the mouse. Pygame gives us **two different ways** to do this, and our skeleton has a place for each of them. Choosing the right one makes the difference between a jump that happens once and a jump that repeats 60 times a second.
 

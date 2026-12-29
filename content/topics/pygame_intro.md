@@ -1,4 +1,4 @@
-# Pygame Introduction
+# Introduction
 
 ## What Is Pygame?
 

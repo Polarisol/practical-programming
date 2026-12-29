@@ -1,4 +1,4 @@
-# Pygame Cheat Sheet
+# Cheat Sheet
 
 ## Start
 

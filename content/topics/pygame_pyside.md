@@ -1,4 +1,4 @@
-# Pygame with PySide
+# Combining with PySide
 
 A PySide6 app can open a Pygame game in its own window, for example from a **Play** button. Our skeleton is ready for this: the `Game` class is just a class, so we use it like any other window class.
 

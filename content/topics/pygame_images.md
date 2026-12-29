@@ -1,4 +1,4 @@
-# Pygame - Images
+# Images
 
 Shapes are nice, but most games use **pictures**: a background, a spaceship, a ball, a tree. In this item we learn how to load an image, change its size and draw it in the right place, both for the **background** and for the **objects** of the game. Here we use **static** images, pictures that don't change. Animated characters made of many small pictures (sprite sheets) come in a different item.
 

@@ -1,4 +1,4 @@
-# Pygame - Drawing Basic Shapes
+# Drawing Basic Shapes
 
 Before we draw anything, we need to know how to tell Pygame **where** to draw it and **how big** it should be. In this item we learn how positions work in the window, and then how to draw the two shapes we'll use the most: rectangles and circles.
 

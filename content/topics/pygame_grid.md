@@ -1,4 +1,4 @@
-# Pygame - Grid Elements
+# Grid Elements
 
 Many games and simulations are built on a **grid**: a board of cells in rows and columns. Chess, minesweeper, tic-tac-toe, a maze, a pixel-art editor, and also scientific simulations: heat spreading in a plate, a forest fire, or the Game of Life, where every cell is calculated from its neighbors.
 
@@ -135,7 +135,7 @@ In other games, the reaction could be to put an `"X"` in the cell, open a minesw
 
 ## Updating the Grid by Itself
 
-Clicks are not the only way a grid changes. In a simulation, the cells change **by themselves**, in `calculations`. For example, with a `general_counter` (like in **Pygame - Sprites**), one random cell changes its color every half a second:
+Clicks are not the only way a grid changes. In a simulation, the cells change **by themselves**, in `calculations`. For example, with a `general_counter` (like in **Sprites**), one random cell changes its color every half a second:
 
 ```python
         self.general_counter += 1
