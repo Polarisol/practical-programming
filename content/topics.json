@@ -632,6 +632,11 @@
           "file": "files/GameSkeletonClean.py"
         },
         {
+          "label": "First Lesson App (code + images)",
+          "label_he": "האפליקציה מהשיעור הראשון (קוד + תמונות)",
+          "file": "files/FirstLessonApp.zip"
+        },
+        {
           "label": "Images Example (code + images)",
           "label_he": "דוגמת התמונות (קוד + תמונות)",
           "file": "files/PyGameImagesExample.zip"
