@@ -1263,6 +1263,20 @@
     });
   }
 
+  // On a unit's page all its files are one "Files" line that opens a list of download links.
+  function filesLine(files, key) {
+    if (!files.length) return [];
+    const { node, item } = expandableLine('file', t('Files'));
+    const links = files.map((f) => {
+      const views = viewCounter(key('file', f.file));
+      const link = el('a', { href: f.url.href, download: '' }, f.label, views.node);
+      link.addEventListener('click', views.hit);
+      return el('li', {}, link);
+    });
+    item.body.append(el('ul', { class: 'link-list file-list' }, ...links));
+    return [node];
+  }
+
   function linkLines(links, key) {
     const rows = links
       .map((l) => {
@@ -1434,7 +1448,7 @@
           ...materialLines(asList(topic.material), key),
           ...quizLines(quizEntries(topic.quizzes), key),
           ...simLines(simEntries(topic.simulations), key),
-          ...fileLines(fileEntries(topic.files), key),
+          ...filesLine(fileEntries(topic.files), key),
           ...linkLines(asList(topic.links), key),
           ...cheats,
         ];
