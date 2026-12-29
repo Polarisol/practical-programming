@@ -1578,7 +1578,8 @@
   // The item's usual line, plus the topic it comes from and (in a search) a piece of the matching text.
   function resultLine(item, words) {
     const key = (type, ref) => viewKey(item.topic.id, type, ref);
-    const node = LINE_BUILDERS[item.type]([item.src], key)[0];
+    // A run of files (in a lesson) becomes one Files line, like on the unit page.
+    const node = item.files ? filesLine(item.files, key)[0] : LINE_BUILDERS[item.type]([item.src], key)[0];
     const line = node.classList.contains('line') ? node : node.querySelector('.line');
     const label = line.querySelector('.line-label');
     const sub = line.querySelector('.line-sub');
@@ -1673,6 +1674,18 @@
     return [s.file, s.title, s.label, s.url, s.youtube].filter((n) => typeof n === 'string');
   }
 
+  // Files that follow each other and come from the same unit are shown as one Files item.
+  function groupFiles(items) {
+    const out = [];
+    for (const item of items) {
+      const last = out[out.length - 1];
+      if (item.type !== 'file') out.push(item);
+      else if (last && last.files && last.topic === item.topic) last.files.push(item.src);
+      else out.push({ ...item, files: [item.src] });
+    }
+    return out;
+  }
+
   function lessonItems(lesson, topics) {
     const items = [];
     const same = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
@@ -1735,7 +1748,7 @@
     }
     const title = lessonTitle(lesson, n);
     document.title = `${title} · ${siteTitle}`;
-    const rows = lessonItems(lesson, topics).map((item) => resultLine(item, null));
+    const rows = groupFiles(lessonItems(lesson, topics)).map((item) => resultLine(item, null));
     main.replaceChildren(
       pageHead(LESSONS_ICON, title, pick(lesson, 'blurb'), back),
       el('div', { class: 'topic-body' }, rows.length ? el('div', { class: 'line-list topic-lines' }, ...rows) : null),
