@@ -12,7 +12,7 @@ It works almost exactly like opening a second PySide window:
 
 ![A small PySide window called My App with a Play button. A red arrow labeled self.game.run() goes from the button to a bigger Pygame window called pygame window, with a blue ball in it](content/images/pygame_pyside.png)
 
-Clicking **Play** opens the game in its own window. Here the game is the moving ball from **The Pygame Skeleton Code**.
+Clicking **Play** opens the game in its own window. Here the game is a simple ball that the arrow keys move.
 
 ## The Two Files
 
