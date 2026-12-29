@@ -1269,7 +1269,10 @@
     const { node, item } = expandableLine('file', t('Files'));
     const links = files.map((f) => {
       const views = viewCounter(key('file', f.file));
-      const link = el('a', { href: f.url.href, download: '' }, f.label, views.node);
+      const name = f.file.split('/').pop();
+      const text = el('span', { class: 'file-text' }, el('span', { class: 'file-name' }, name),
+        f.label !== name ? el('span', { class: 'file-desc' }, f.label) : null);
+      const link = el('a', { href: f.url.href, download: '' }, text, views.node);
       link.addEventListener('click', views.hit);
       return el('li', {}, link);
     });

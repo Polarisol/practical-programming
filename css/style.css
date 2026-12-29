@@ -1489,6 +1489,10 @@ a { color: var(--accent); }
 .link-list a:hover { color: var(--accent); }
 .link-list a::after { content: "↗"; color: var(--muted); }
 .file-list a::after { content: "⬇"; }
+.line-body > .file-list { padding-inline-start: 2.5em; }
+.file-list .file-text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.file-list .file-name { font-family: var(--font-mono); font-weight: 600; }
+.file-list .file-desc { color: var(--muted); }
 
 /* Messages */
 .notice {
