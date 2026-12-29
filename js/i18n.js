@@ -17,7 +17,7 @@
   const HE = {
     // Top bar, entry screen
     'Welcome': 'ברוכים הבאים',
-    'Practical Programming Course Material': 'חומרי הקורס תכנות מעשי',
+    'Practical Programming': 'תכנות מעשי',
     'Dr. Tal Alon': 'ד״ר טל אלון',
     'ENTER': 'כניסה',
     'Search…  ( / )': 'חיפוש…  ( / )',
