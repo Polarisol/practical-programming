@@ -1196,6 +1196,9 @@
     const rows = files.map((file) => {
       const fallback = type === 'cheat' ? t('Cheat sheet') : t('Written material');
       const { node, item } = expandableLine(type, fallback, { views: viewCounter(key(type, file)) });
+      // Text items get a small picture of their topic between the tag and the title.
+      const pic = type === 'text' && window.RowPics ? window.RowPics.rowPic(file) : null;
+      if (pic) item.label.before(pic);
       item.body.classList.add('prose');
       const fill = () => loadMaterial(file)
         .then((text) => {
@@ -1219,7 +1222,7 @@
     return rows;
   }
 
-  // A unit's cheat sheet: written material of its own type, shown last.
+  // A unit's cheat sheet: written material of its own type, shown right after the bot.
   const cheatLines = (files, key) => materialLines(files, key, 'cheat');
 
   // The quiz is built once, so answers survive closing and reopening the line.
@@ -1447,29 +1450,27 @@
         const cheats = cheatLines(asList(topic.cheatsheet), key);
         const rows = [
           ...botLines(asList(topic.bots), key),
+          ...cheats,
           ...videoLines(asList(topic.videos), key),
           ...materialLines(asList(topic.material), key),
           ...quizLines(quizEntries(topic.quizzes), key),
           ...simLines(simEntries(topic.simulations), key),
           ...filesLine(fileEntries(topic.files), key),
           ...linkLines(asList(topic.links), key),
-          ...cheats,
         ];
         sections = rows.length ? [el('div', { class: 'line-list topic-lines' }, ...rows)] : [];
         // A topic with a single item shows it opened.
         if (rows.length === 1 && lineItems.has(rows[0])) lineItems.get(rows[0]).open(true);
-        // The cheat sheet (the last item) opens by itself, without scrolling to it.
-        else if (cheats.length) lineItems.get(cheats[0]).open(true);
       } else {
         sections = [
           botsPanel(asList(topic.bots), topic, key),
+          materialPanel(asList(topic.cheatsheet), key, 'cheat'),
           videosPanel(asList(topic.videos), key),
           materialPanel(asList(topic.material), key),
           quizPanel(quizEntries(topic.quizzes), key),
           simPanel(simEntries(topic.simulations), key),
           filesPanel(fileEntries(topic.files), key),
           linksPanel(asList(topic.links), key),
-          materialPanel(asList(topic.cheatsheet), key, 'cheat'),
         ];
       }
       body.replaceChildren(...sections.filter(Boolean));
@@ -1655,13 +1656,13 @@
     const of = (type, list) => list.map((src) => ({ topic, type, src }));
     return [
       ...of('bot', asList(topic.bots).filter((b) => safeUrl(b.url))),
+      ...of('cheat', asList(topic.cheatsheet)),
       ...of('video', asList(topic.videos).filter((v) => youtubeId(v))),
       ...of('text', asList(topic.material)),
       ...of('quiz', quizEntries(topic.quizzes)),
       ...of('sim', simEntries(topic.simulations)),
       ...of('file', fileEntries(topic.files)),
       ...of('link', asList(topic.links).filter((l) => safeUrl(l.url))),
-      ...of('cheat', asList(topic.cheatsheet)),
     ];
   }
 

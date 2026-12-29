@@ -983,6 +983,20 @@ a { color: var(--accent); }
 .line:hover .quiz-mark-glyph { animation-duration: 1s, 0.8s; }
 .line:hover .quiz-mark-shadow { animation-duration: 0.8s; }
 .line-label { min-width: 0; font-weight: 600; }
+/* A text item's small topic picture (js/row-pics.js), a bit wider than tall. */
+.line-pic {
+  flex: none;
+  display: block;
+  width: 61px;
+  height: 42px;
+  margin-block: -3px;
+  overflow: hidden;
+  border-radius: 7px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+.line-pic svg { display: block; width: 100%; height: 100%; transition: transform 0.25s; }
+.line:hover .line-pic svg { transform: scale(1.06); }
+@media (prefers-reduced-motion: reduce) { .line:hover .line-pic svg { transform: none; } }
 .line-sub {
   flex: 1;
   min-width: 0;
